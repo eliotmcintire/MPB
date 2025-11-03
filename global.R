@@ -1,78 +1,114 @@
-.runName <- "MPB_9"
+.runName <- "SmallSA_wKRdata"
 # Need bioconductor b/c MPBforecasting; need non `cloud.r-studio.org` because it is periodically blocked
 repos <- c("https://predictiveecology.r-universe.dev", "https://bioconductor.org/packages/3.20/bioc/", "https://muug.ca/mirror/cran/")
 if (!exists("getOrUpdatePkg"))
   source("https://raw.githubusercontent.com/PredictiveEcology/pemisc/refs/heads/development/R/getOrUpdatePkg.R")
-getOrUpdatePkg(c("Require", "SpaDES.project"), c("1.0.1.9003", "0.1.1.9024")) # only install/update if required
+getOrUpdatePkg(c("Require", "SpaDES.project"), c("1.0.1.9003", "0.1.1.9026")) # only install/update if required
 
 # getOrUpdatePkg("pkgload")
 # pkgload::load_all("~/GitHub/Require");pkgload::load_all("~/GitHub/clusters");
 # pkgload::load_all("~/GitHub/SpaDES.project")
-devtools::install_github("PredictiveEcology/SpaDES.project@gitUpdates")
+# remotes::install_github("PredictiveEcology/SpaDES.project@gitUpdates")
 # debug(setupPackages)
-out <- SpaDES.project::setupProject(
-  coreForFit = c("localhost",
-             paste0("n", c(18, 161, 168, 174, 179, 181, 207))), #202, 207))),
+inSim <- SpaDES.project::setupProject(
+  coreForFit = c("localhost"),
+                 # c("birds", "biomass", "camas", "carbon", "caribou", "coco",
+                 #   "core", "dougfir", "fire", "mpb", "sbw"#, "mega"
+                 #   # "acer", "abies", "pinus"
+                 #   )
+                 # ),
   paths = list(projectPath = "~/GitHub/MPB",
                cachePath = "cache"),
   modules =
     paste0("achubaty/",
            c("LandR_MPB_studyArea@development"
-             ,"mpbClimateData@master"
+           ,"mpbClimateData@master"
              ,"mpbMassAttacksData@master"
              ,"mpbPine@master"
              ,"mpbRedTopSpread@master")),
-  packages = c("terra",
+  packages = c("terra", # "KevanRastello/MPBforecasting",
                "amc (HEAD)",
-               "LandR (HEAD)", "usethis", "BioSIM", "googledrive",
-               "PredictiveEcology/SpaDES.tools@pointDistance2",
-               "PredictiveEcology/clusters@main (HEAD)",
-               "PredictiveEcology/reproducible@AI (HEAD)",
-               "PredictiveEcology/SpaDES.core@box"
+               "LandR (HEAD)", "usethis", "BioSIM", "googledrive"# ,
+               # "PredictiveEcology/SpaDES.tools@pointDistance2"
                ),
-  options = options(reproducible.useMemoise = TRUE,
-                    reproducible.memoisePersist = TRUE,
-                    # reproducible.showSimilar = 6,
-                    gargle_oauth_email = "eliotmcintire@gmail.com",
-                    gargle_oauth_cache = "~/.secret",
-                    # gargle_oauth_client = "web",
-                    spades.useRequire = TRUE,
-                    # SpaDES.project.fast = FALSE,
-                    reproducible.inputPaths = "~/data", # This is for prepInputs hardlinks
-                    reproducible.objSize = FALSE,
-                    reproducible.showSimilar = FALSE,
-                    reproducible.cacheSaveFormat = "rds",
-                    # reproducible.useCache = TRUE,
-                    spades.moduleCodeChecks = FALSE,
-                    repos = unique(repos)),
+  # require = c("reproducible", "MPBforecasting"),
+  options = options(
+    # gargle_oauth_email = "eliotmcintire@gmail.com",
+    # gargle_oauth_cache = "~/.secret",
+    # gargle_oauth_client = "web",
+    "~/googledriveAuthentication.R", # has the above lines; each user can create their own file
+    reproducible.useMemoise = TRUE,
+    reproducible.memoisePersist = TRUE,
+    # reproducible.showSimilar = 6,
+    spades.useRequire = FALSE,
+    # SpaDES.project.fast = FALSE,
+    reproducible.inputPaths = "~/data", # This is for prepInputs hardlinks
+    reproducible.objSize = FALSE,
+    reproducible.showSimilar = FALSE,
+    reproducible.cacheSaveFormat = "rds",
+    # reproducible.useCache = TRUE,
+    spades.moduleCodeChecks = FALSE,
+    repos = unique(repos)),
   times = list(start = 2000, end = 2030),
-  params = list(.globals = list(.useCache = c(".inputObjects", "init"),
-                                lowMemory = TRUE, .plots = c("png"), .runName = .runName),
-                mpbClimateData = list(usePrerun = FALSE),
-                mpbRedTopSpread =
-                  list(type = "validate",
-                       # .runName = "MPB",
-                       coresForPrediction = 40,
-                       coresListForFitting = # NA
-                         {df <- data.table::data.table(
-                           core = coreForFit,
-                           # paste0("n", c(14, 54, 105))),
-                           ncores = c(80, rep(48, length.out = length(coreForFit) - 1))# , rep(16, 3))
-                         )
-                         df[, ncoresUse := 30]#round(0.75 * ncores)]
-                         df2 <- data.table::data.table(core = rep(df$core, df$ncoresUse))
-                         data.table::setorder(df2, core)
-                         df2[, `:=`(coreID = cumsum(c(0, diff(as.factor(core)))))]
-                         iterID <- rep(seq(ceiling(NROW(df2)/30)), each = 30)
-                         df2[, split := iterID[seq(NROW(df2))]]
-                         df3 <- df2[, .(hasEnough = .N == 30), by = "split"][hasEnough %in% TRUE]
-                         df2 <- df2[df3, on = "split"]
-                         df <- split(df2, by = "split")
-                         lapply(df, function(x) x$core)}
-                  )),
+  params = list(
+    .globals = list(.useCache = c(".inputObjects", "init"),
+                    lowMemory = TRUE, .plots = c("png"), .runName = .runName),
+    mpbClimateData = list(usePrerun = FALSE),
+    mpbRedTopSpread =
+      list(type = c("fit", "validate"),
+           # .useCache = c(".inputObjects", "init", "dispersalFit"),
+           # .runName = "MPB",
+           coresForPrediction = 40,
+           coresListForFitting = lapply(coreForFit, function(x) x) |> setNames(seq_along(coreForFit))# NA
+             # {df <- data.table::data.table(
+             #   core = coreForFit,
+             #   # paste0("n", c(14, 54, 105))),
+             #   ncores = c(80, rep(48, length.out = length(coreForFit) - 1))# , rep(16, 3))
+             # )
+             # df[, ncoresUse := 30]#round(0.75 * ncores)]
+             # df2 <- data.table::data.table(core = rep(df$core, df$ncoresUse))
+             # data.table::setorder(df2, core)
+             # df2[, `:=`(coreID = cumsum(c(0, diff(as.factor(core)))))]
+             # iterID <- rep(seq(ceiling(NROW(df2)/30)), each = 30)
+             # df2[, split := iterID[seq(NROW(df2))]]
+             # df3 <- df2[, .(hasEnough = .N == 30), by = "split"][hasEnough %in% TRUE]
+             # df2 <- df2[df3, on = "split"]
+             # df <- split(df2, by = "split")
+             # lapply(df, function(x) x$core)}
+      )),
 
 
-  Restart = TRUE
+  Restart = TRUE,
+  resultsLRG = {
+    data_url <- "https://drive.google.com/file/d/1IH5Ko7OmgVAo_nKIrqo8XNBXzGLVtmB1/view?usp=sharing"
+    destination_folder = "inputs"
+    destination_file_name = "rastelloMPBdata.RData"
+
+    data <- MPBforecasting::import_data(
+      # email = email,
+      shared_url = data_url,
+      destination_folder = destination_folder,
+      destination_file_name = destination_file_name
+    ) |> reproducible::Cache()
+    # Prepare the data
+    MPBforecasting::prepare_data(data) |> reproducible::Cache()
+    },
+  pointsA = {
+    pointsA <- sf::st_as_sf(resultsLRG$processed_data, coords = c("longitude", "latitude")) |>
+    reproducible::Cache(.cacheExtra = attr(resultsLRG, "tags"), omitArgs = "x")
+    sf::st_crs(pointsA) <- 4326
+    pointsA
+  },
+  studyAreaLRG = {
+    print("start")
+    bbp <- {
+      sf::st_union(pointsA) |>
+        sf::st_convex_hull()
+    } |> reproducible::Cache(.cacheExtra = attr(pointsA, "tags"), omitArgs = "x")
+    sf::st_crs(bbp) <- 4326
+    print("end")
+    terra::vect(bbp)
+  }
   # , useGit = "eliotmcintire"
 )
 
@@ -89,11 +125,11 @@ if (FALSE) {
   reinstall <- FALSE
 }
 
-pkgload::load_all("~/GitHub/reproducible");
+# pkgload::load_all("~/GitHub/reproducible");
 # pkgload::load_all("~/GitHub/Require");
 # pkgload::load_all("~/GitHub/SpaDES.project");
 # pkgload::load_all("~/GitHub/clusters");
-pkgload::load_all("~/GitHub/SpaDES.core");
+# pkgload::load_all("~/GitHub/SpaDES.core");
 # pkgload::load_all("~/GitHub/SpaDES.tools");
 # pkgload::load_all("~/GitHub/LandR")
 # sim <- SpaDES.core::loadSimList(fn)
@@ -101,8 +137,12 @@ pkgload::load_all("~/GitHub/SpaDES.core");
 # clearCache(cacheId = "8b5b91acb3a2e673"); clearCache(cacheId = "170f2d993549084e"); clearCache(cacheId = "ca5957e708f9cb85"); clearCache(cacheId = "f826928316a2e7be")
 # out$params$mpbRedTopSpread$coresListForFitting <- list(NA)
 # options("memoise" = FALSE)
-fn <- "simPreDispersalFit.qs"
-sim <- SpaDES.core::restartOrSimInitAndSpades(out, fn)
+# fn <- "simPreDispersalFit.qs"
+# sim <- SpaDES.core::restartOrSimInitAndSpades(inSim, fn)
+# pkgload::load_all("~/GitHub/reproducible");
+# pkgload::load_all("~/GitHub/SpaDES.core");
+# pkgload::load_all("~/GitHub/clusters");
+sim <- SpaDES.core::simInitAndSpades2(inSim)
 # , interval = 0.2))
 # htmlwidgets::saveWidget(pf1, "pf1.html")
 # options("memoise" = TRUE)

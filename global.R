@@ -40,7 +40,7 @@ inSim <- SpaDES.project::setupProject(
     reproducible.useMemoise = TRUE,
     reproducible.memoisePersist = TRUE,
     # reproducible.showSimilar = 6,
-    spades.useRequire = FALSE,
+    spades.useRequire = TRUE,
     # SpaDES.project.fast = FALSE,
     reproducible.inputPaths = "~/data", # This is for prepInputs hardlinks
     reproducible.objSize = FALSE,
@@ -124,34 +124,7 @@ if (FALSE) {
   devtools::install("~/GitHub/clusters", upgrade = FALSE);
   reinstall <- FALSE
 }
-
-# pkgload::load_all("~/GitHub/reproducible");
-# pkgload::load_all("~/GitHub/Require");
-# pkgload::load_all("~/GitHub/SpaDES.project");
-# pkgload::load_all("~/GitHub/clusters");
-# pkgload::load_all("~/GitHub/SpaDES.core");
-# pkgload::load_all("~/GitHub/SpaDES.tools");
-# pkgload::load_all("~/GitHub/LandR")
-# sim <- SpaDES.core::loadSimList(fn)
-# reproducible::clearCache(Function = "restartOrSimInitAndSpades", after = Sys.time() - 3600*12)
-# clearCache(cacheId = "8b5b91acb3a2e673"); clearCache(cacheId = "170f2d993549084e"); clearCache(cacheId = "ca5957e708f9cb85"); clearCache(cacheId = "f826928316a2e7be")
-# out$params$mpbRedTopSpread$coresListForFitting <- list(NA)
-# options("memoise" = FALSE)
-# fn <- "simPreDispersalFit.qs"
-# sim <- SpaDES.core::restartOrSimInitAndSpades(inSim, fn)
-# pkgload::load_all("~/GitHub/reproducible");
-# pkgload::load_all("~/GitHub/SpaDES.core");
-# pkgload::load_all("~/GitHub/clusters");
 sim <- SpaDES.core::simInitAndSpades2(inSim)
-# , interval = 0.2))
-# htmlwidgets::saveWidget(pf1, "pf1.html")
-# options("memoise" = TRUE)
-# clearCache(Function = "restartOrSimInitAndSpades", after = Sys.time() - 3600*12)
-# clearCache(Function = "dispersalFit", after = Sys.time() - 3600*12)
-# (pf3 <- profvis::profvis(sim <- SpaDES.core::restartOrSimInitAndSpades(out, fn), interval = 0.2))
-# sim <- restartOrSimInitAndSpades(out, fn) |> Cache()
-# saveState(file = fn)
-
 
 # maps <- lapply(mget(grep("studyArea", ls(sim), value = TRUE), envir = envir(sim)), terra::vect)
 # maps <- append(maps, list(propPine = sim$propPineRas))

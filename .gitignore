@@ -25,3 +25,6 @@ J4R*.l*
 *.qs
 *.zip
 *.tar.gz
+logs
+mpb_queue.rds
+mpb_queue.rds.lock

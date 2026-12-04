@@ -1,6 +1,5 @@
-.runName <- "SmallSA_wKRdata"
 # Need bioconductor b/c MPBforecasting; need non `cloud.r-studio.org` because it is periodically blocked
-repos <- c("https://predictiveecology.r-universe.dev", "https://bioconductor.org/packages/3.20/bioc/", "https://muug.ca/mirror/cran/")
+repos <- c("https://predictiveecology.r-universe.dev", "https://bioconductor.org/packages/3.24/bioc/", "https://muug.ca/mirror/cran/")
 if (!exists("getOrUpdatePkg"))
   source("https://raw.githubusercontent.com/PredictiveEcology/pemisc/refs/heads/development/R/getOrUpdatePkg.R")
 getOrUpdatePkg(c("Require", "SpaDES.project"), c("1.0.1.9003", "0.1.1.9026")) # only install/update if required
@@ -11,6 +10,14 @@ getOrUpdatePkg(c("Require", "SpaDES.project"), c("1.0.1.9003", "0.1.1.9026")) # 
 # remotes::install_github("PredictiveEcology/SpaDES.project@gitUpdates")
 # debug(setupPackages)
 inSim <- SpaDES.project::setupProject(
+  ## expt.R runs combinations of these; each row of its queue sets them
+  defaultDots = list(.studyAreaType = "kevan", # "kevan": Kevan Rastello's 50 x 50 km grid, fitted on his data;
+                                               # "kevanBuffer25": his grid plus 25 km on each side, fitted on the modules' data;
+                                               # "ecoregions": LandR_MPB_studyArea's own study area, fitted on the modules' data
+                     .res = 500),              # metres. "kevan*": a grid aligned with Kevan's; "ecoregions": 250 (LCC2005) or a multiple
+  .studyAreaType = .studyAreaType,
+  .res = .res,
+  .runName = paste0(.studyAreaType, "_", .res),
   coreForFit = c("localhost"),
                  # c("birds", "biomass", "camas", "carbon", "caribou", "coco",
                  #   "core", "dougfir", "fire", "mpb", "sbw"#, "mega"
@@ -18,14 +25,15 @@ inSim <- SpaDES.project::setupProject(
                  #   )
                  # ),
   paths = list(projectPath = "~/GitHub/MPB",
-               cachePath = "cache"),
+               cachePath = "cache",
+               outputPath = file.path("outputs", .runName)),
   modules =
     paste0("achubaty/",
-           c("LandR_MPB_studyArea@development"
+           c("LandR_MPB_studyArea@suppliedRasterToMatch" # PR #4; back to @development once merged
            ,"mpbClimateData@master"
              ,"mpbMassAttacksData@master"
              ,"mpbPine@master"
-             ,"mpbRedTopSpread@master")),
+             ,"mpbRedTopSpread@kevanGrid")), # PR #2; back to @development once merged
   packages = c("terra", # "KevanRastello/MPBforecasting",
                "amc (HEAD)",
                "LandR (HEAD)", "usethis", "BioSIM", "googledrive"# ,
@@ -54,8 +62,11 @@ inSim <- SpaDES.project::setupProject(
     .globals = list(.useCache = c(".inputObjects", "init"),
                     lowMemory = TRUE, .plots = c("png"), .runName = .runName),
     mpbClimateData = list(usePrerun = FALSE),
+    LandR_MPB_studyArea = list(useKevan = if (.studyAreaType == "ecoregions") FALSE), # NULL: studyAreaLRG
     mpbRedTopSpread =
       list(type = c("fit", "validate"),
+           useKevan = if (.studyAreaType != "kevan") FALSE, # NULL: fit on Kevan's data (pointsA)
+           coarseFactor = if (.studyAreaType == "ecoregions") .res / 250 else 1,
            # .useCache = c(".inputObjects", "init", "dispersalFit"),
            # .runName = "MPB",
            coresForPrediction = 40,
@@ -80,9 +91,9 @@ inSim <- SpaDES.project::setupProject(
 
   Restart = TRUE,
   resultsLRG = {
-    data_url <- "https://drive.google.com/file/d/1IH5Ko7OmgVAo_nKIrqo8XNBXzGLVtmB1/view?usp=sharing"
+    data_url <- "https://drive.google.com/file/d/1fo4DDEQU3wum8PkRtvXnaI2xGTm2NTEu/view?usp=sharing" # Kevan, 2026-12
     destination_folder = "inputs"
-    destination_file_name = "rastelloMPBdata.RData"
+    destination_file_name = "rastelloMPBdata_area1_updated.rds"
 
     data <- MPBforecasting::import_data(
       # email = email,
@@ -108,6 +119,17 @@ inSim <- SpaDES.project::setupProject(
     sf::st_crs(bbp) <- 4326
     print("end")
     terra::vect(bbp)
+  },
+  ## "kevan*": the template every module projects to, aligned with Kevan's 500 m grid (EPSG:3400);
+  ## "ecoregions": NULL, and LandR_MPB_studyArea makes its own
+  rasterToMatch = if (.studyAreaType %in% c("kevan", "kevanBuffer25")) {
+    xy <- sf::st_coordinates(sf::st_transform(pointsA[!duplicated(pointsA$cellID), ], 3400))
+    rtm <- terra::rast(xmin = min(xy[, 1]) - 250, xmax = max(xy[, 1]) + 250,
+                       ymin = min(xy[, 2]) - 250, ymax = max(xy[, 2]) + 250,
+                       resolution = 500, crs = "EPSG:3400")
+    if (.studyAreaType == "kevanBuffer25") rtm <- terra::extend(rtm, 25000 / 500)
+    if (.res != 500) rtm <- terra::rast(terra::ext(rtm), resolution = .res, crs = terra::crs(rtm))
+    terra::init(rtm, 1L)
   }
   # , useGit = "eliotmcintire"
 )

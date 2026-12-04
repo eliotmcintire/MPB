@@ -4,7 +4,7 @@
 ## The queue, mpb_queue.rds, is resumed if it exists (its DONE rows are not rerun); delete it to start over.
 
 ## status: "SKIP" keeps a row from running; NA runs it (and clears an earlier SKIP)
-Require::Install("PredictiveEcology/SpaDES.project@tmuxPaneLabels (>= 1.2.0.9052)") # SpaDES.project#249 and #250 (pane labels); @development once merged
+Require::Install("PredictiveEcology/SpaDES.project@queueStatusFromDF (>= 1.2.0.9051)") # SpaDES.project#249; @development once merged
 
 ## install the packages once, here, so the workers only read the library
 outs <- SpaDES.project::preRunSetupProject(file = "global.R", upTo = "params")

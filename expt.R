@@ -12,7 +12,7 @@ outs <- SpaDES.project::preRunSetupProject(file = "global.R", upTo = "params")
 df <- data.frame(
   .studyAreaType = c("kevan", "kevanBuffer25", "ecoregions"), # B, C, D
   .res           = c(500,     500,             250),
-  status         = c(NA,      NA,              "SKIP") # D: already RUNNING in its own pane (a RUNNING row is never changed)
+  status         = c(NA,      "SKIP",          "SKIP") # C, D: already RUNNING in their own panes (a RUNNING row is never changed)
 )
 
 if (!nzchar(Sys.getenv("TMUX"))) stop("Run expt.R inside tmux")

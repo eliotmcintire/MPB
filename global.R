@@ -69,7 +69,7 @@ inSim <- SpaDES.project::setupProject(
            coarseFactor = if (.studyAreaType == "ecoregions") .res / 250 else 1,
            # .useCache = c(".inputObjects", "init", "dispersalFit"),
            # .runName = "MPB",
-           coresForPrediction = 40,
+           coresForPrediction = 10, # ~20 GB each; keep mega under ~800 GB
            coresListForFitting = lapply(coreForFit, function(x) x) |> setNames(seq_along(coreForFit))# NA
              # {df <- data.table::data.table(
              #   core = coreForFit,

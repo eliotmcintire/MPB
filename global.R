@@ -2,7 +2,7 @@
 repos <- c("https://predictiveecology.r-universe.dev", "https://bioconductor.org/packages/3.24/bioc/", "https://muug.ca/mirror/cran/")
 if (!exists("getOrUpdatePkg"))
   source("https://raw.githubusercontent.com/PredictiveEcology/pemisc/refs/heads/development/R/getOrUpdatePkg.R")
-getOrUpdatePkg(c("Require", "SpaDES.project"), c("1.0.1.9003", "0.1.1.9026")) # only install/update if required
+getOrUpdatePkg(c("Require", "SpaDES.project"), c("2.1.1.9059", "0.1.1.9026")) # only install/update if required; Require >= 2.1.1.9059 keeps the higher version floor of two GitHub refs (Require#253)
 
 # getOrUpdatePkg("pkgload")
 # pkgload::load_all("~/GitHub/Require");pkgload::load_all("~/GitHub/clusters");

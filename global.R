@@ -14,10 +14,12 @@ inSim <- SpaDES.project::setupProject(
   defaultDots = list(.studyAreaType = "kevan", # "kevan": Kevan Rastello's 50 x 50 km grid, fitted on his data;
                                                # "kevanBuffer25": his grid plus 25 km on each side, fitted on the modules' data;
                                                # "ecoregions": LandR_MPB_studyArea's own study area, fitted on the modules' data
-                     .res = 500),              # metres. "kevan*": a grid aligned with Kevan's; "ecoregions": 250 (LCC2005) or a multiple
+                     .res = 500,               # metres. "kevan*": a grid aligned with Kevan's; "ecoregions": 250 (LCC2005) or a multiple
+                     .likelihoodCells = "attacked", # mpbRedTopSpread: "allPine" also scores unattacked pine cells
+                     .windowsToFit = NA),      # e.g. c("X2009_X2010", "X2016_X2017"); NA: all
   .studyAreaType = .studyAreaType,
   .res = .res,
-  .runName = paste0(.studyAreaType, "_", .res),
+  .runName = paste0(.studyAreaType, "_", .res, if (.likelihoodCells != "attacked") paste0("_", .likelihoodCells)),
   coreForFit = c("localhost"),
                  # c("birds", "biomass", "camas", "carbon", "caribou", "coco",
                  #   "core", "dougfir", "fire", "mpb", "sbw"#, "mega"
@@ -67,6 +69,8 @@ inSim <- SpaDES.project::setupProject(
       list(type = c("fit", "validate"),
            useKevan = if (.studyAreaType != "kevan") FALSE, # NULL: fit on Kevan's data (pointsA)
            coarseFactor = if (.studyAreaType == "ecoregions") .res / 250 else 1,
+           likelihoodCells = .likelihoodCells,
+           windowsToFit = .windowsToFit,
            # .useCache = c(".inputObjects", "init", "dispersalFit"),
            # .runName = "MPB",
            coresForPrediction = 10, # ~20 GB each; keep mega under ~800 GB

@@ -10,9 +10,11 @@ Require::Install("PredictiveEcology/SpaDES.project@paneTitleStatus (>= 1.2.0.905
 outs <- SpaDES.project::preRunSetupProject(file = "global.R", upTo = "params")
 
 df <- data.frame(
-  .studyAreaType = c("kevan", "kevanBuffer25", "ecoregions"), # B, C, D
-  .res           = c(500,     500,             250),
-  status         = c(NA,      NA,              "SKIP") # D: already RUNNING in its own pane (a RUNNING row is never changed)
+  .studyAreaType   = c("kevan",   "kevanBuffer25", "ecoregions"), # B, C, D
+  .res             = c(500,       500,             250),
+  .likelihoodCells = c("allPine", "attacked",      "attacked"),
+  .growth          = c("Ricker",  "Boone2011",     "Boone2011"), # Ricker: fitted growth (B; Kevan's densities sit below the Boone curve's Allee threshold)
+  status           = c(NA,        "SKIP",          "SKIP") # B refit with Ricker; C, D not yet
 )
 
 if (!nzchar(Sys.getenv("TMUX"))) stop("Run expt.R inside tmux")

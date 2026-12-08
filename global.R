@@ -22,12 +22,11 @@ inSim <- SpaDES.project::setupProject(
   .res = .res,
   .runName = paste0(.studyAreaType, "_", .res, if (.likelihoodCells != "attacked") paste0("_", .likelihoodCells),
                     if (.growth != "Boone2011") paste0("_", .growth)),
-  coreForFit = c("localhost"),
-                 # c("birds", "biomass", "camas", "carbon", "caribou", "coco",
-                 #   "core", "dougfir", "fire", "mpb", "sbw"#, "mega"
-                 #   # "acer", "abies", "pinus"
-                 #   )
-                 # ),
+  ## every window's cluster may use any of these; clusters' planner places its workers where cores and memory are
+  ## free, and its reservations ledger keeps the concurrent fits from overbooking a host
+  coreForFit = c("localhost", "birds", "biomass", "camas", "carbon", "caribou", "coco",
+                 "core", "dougfir", "fire", "mpb", "sbw"),
+  concurrentFits = 16, # windows fitted at once (30 workers each)
   paths = list(projectPath = "~/GitHub/MPB",
                cachePath = "cache",
                outputPath = file.path("outputs", .runName)),
@@ -74,10 +73,11 @@ inSim <- SpaDES.project::setupProject(
            likelihoodCells = .likelihoodCells,
            dataset = .growth,
            windowsToFit = .windowsToFit,
+           omitTransitions = if (.studyAreaType == "kevan") "X2008_X2009", # immigration from BC: its cause is outside Kevan's grid
            # .useCache = c(".inputObjects", "init", "dispersalFit"),
            # .runName = "MPB",
            coresForPrediction = 10, # ~20 GB each; keep mega under ~800 GB
-           coresListForFitting = lapply(coreForFit, function(x) x) |> setNames(seq_along(coreForFit))# NA
+           coresListForFitting = rep(list(coreForFit), concurrentFits) |> setNames(seq_len(concurrentFits))# NA
              # {df <- data.table::data.table(
              #   core = coreForFit,
              #   # paste0("n", c(14, 54, 105))),

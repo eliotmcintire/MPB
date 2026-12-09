@@ -12,9 +12,9 @@ outs <- SpaDES.project::preRunSetupProject(file = "global.R", upTo = "params")
 df <- data.frame(
   .studyAreaType   = c("kevan",   "kevanBuffer25", "ecoregions"), # B, C, D
   .res             = c(500,       500,             250),
-  .likelihoodCells = c("allPine", "attacked",      "attacked"),
-  .growth          = c("Ricker",  "Boone2011",     "Boone2011"), # Ricker: fitted growth (B; Kevan's densities sit below the Boone curve's Allee threshold)
-  status           = c(NA,        "SKIP",          "SKIP") # B refit with Ricker; C, D not yet
+  .likelihoodCells = c("allPine", "allPine",       "attacked"),
+  .growth          = c("Ricker",  "Ricker",        "Boone2011"), # Ricker: fitted growth (Kevan's densities sit below the Boone curve's Allee threshold); C matches B
+  status           = c("SKIP",    NA,              "SKIP") # B done 2026-12-08 (Ricker); C refit like B; D not yet
 )
 
 if (!nzchar(Sys.getenv("TMUX"))) stop("Run expt.R inside tmux")

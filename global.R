@@ -73,7 +73,7 @@ inSim <- SpaDES.project::setupProject(
            likelihoodCells = .likelihoodCells,
            dataset = .growth,
            windowsToFit = .windowsToFit,
-           omitTransitions = if (.studyAreaType == "kevan") "X2008_X2009", # immigration from BC: its cause is outside Kevan's grid
+           omitTransitions = if (.studyAreaType %in% c("kevan", "kevanBuffer25")) "X2008_X2009", # immigration from BC: its cause is outside these grids
            # .useCache = c(".inputObjects", "init", "dispersalFit"),
            # .runName = "MPB",
            coresForPrediction = 10, # ~20 GB each; keep mega under ~800 GB

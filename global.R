@@ -17,11 +17,12 @@ inSim <- SpaDES.project::setupProject(
                      .res = 500,               # metres. "kevan*": a grid aligned with Kevan's; "ecoregions": 250 (LCC2005) or a multiple
                      .likelihoodCells = "attacked", # mpbRedTopSpread: "allPine" also scores unattacked pine cells
                      .growth = "Boone2011",    # mpbRedTopSpread dataset: "Ricker" fits the growth curve with the kernel
-                     .windowsToFit = NA),      # e.g. c("X2009_X2010", "X2016_X2017"); NA: all
+                     .windowsToFit = NA,       # e.g. c("X2009_X2010", "X2016_X2017"); NA: all
+                     .omit2008 = TRUE),        # FALSE: also fit the windows spanning 2008-2009 (B2: the effect of the BC immigration)
   .studyAreaType = .studyAreaType,
   .res = .res,
   .runName = paste0(.studyAreaType, "_", .res, if (.likelihoodCells != "attacked") paste0("_", .likelihoodCells),
-                    if (.growth != "Boone2011") paste0("_", .growth)),
+                    if (.growth != "Boone2011") paste0("_", .growth), if (!isTRUE(.omit2008)) "_with2008"),
   ## every window's cluster may use any of these; clusters' planner places its workers where cores and memory are
   ## free, and its reservations ledger keeps the concurrent fits from overbooking a host
   coreForFit = c("localhost", "birds", "biomass", "camas", "carbon", "caribou", "coco",
@@ -73,7 +74,7 @@ inSim <- SpaDES.project::setupProject(
            likelihoodCells = .likelihoodCells,
            dataset = .growth,
            windowsToFit = .windowsToFit,
-           omitTransitions = if (.studyAreaType %in% c("kevan", "kevanBuffer25")) "X2008_X2009", # immigration from BC: its cause is outside these grids
+           omitTransitions = if (isTRUE(.omit2008) && .studyAreaType %in% c("kevan", "kevanBuffer25")) "X2008_X2009", # immigration from BC: its cause is outside these grids
            # .useCache = c(".inputObjects", "init", "dispersalFit"),
            # .runName = "MPB",
            coresForPrediction = 10, # ~20 GB each; keep mega under ~800 GB

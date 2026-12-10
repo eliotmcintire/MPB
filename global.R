@@ -22,7 +22,8 @@ inSim <- SpaDES.project::setupProject(
   .studyAreaType = .studyAreaType,
   .res = .res,
   .runName = paste0(.studyAreaType, "_", .res, if (.likelihoodCells != "attacked") paste0("_", .likelihoodCells),
-                    if (.growth != "Boone2011") paste0("_", .growth), if (!isTRUE(.omit2008)) "_with2008"),
+                    if (.growth != "Boone2011") paste0("_", .growth), if (!isTRUE(.omit2008)) "_with2008",
+                    if (!all(is.na(.windowsToFit))) "_someWindows"), # a subset never overwrites the full run's outputs
   ## every window's cluster may use any of these; clusters' planner places its workers where cores and memory are
   ## free, and its reservations ledger keeps the concurrent fits from overbooking a host
   coreForFit = c("localhost", "birds", "biomass", "camas", "carbon", "caribou", "coco",

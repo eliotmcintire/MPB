@@ -13,9 +13,9 @@ df <- data.frame(
   .studyAreaType   = c("kevan",   "kevanBuffer25", "ecoregions", "kevan",  "kevan",        "kevan"), # B, C, D, B2, B3, B4
   .res             = c(500,       500,             250,          500,      500,            500),
   .likelihoodCells = c("allPine", "allPine",       "attacked",   "allPine", "allPine",      "allPine"),
-  .growth          = c("Ricker",  "Ricker",        "Boone2011",  "Ricker", "Boone2011fit", "Boone2011fit"), # Ricker: fitted growth (Kevan's densities sit below the Boone curve's Allee threshold); C matches B; B3, B4: Boone's curve calibrated
+  .growth          = c("Ricker",  "Ricker",        "Boone2011fit", "Ricker", "Boone2011fit", "Boone2011fit"), # Ricker: fitted growth (Kevan's densities sit below the Boone curve's Allee threshold); C matches B; D, B3, B4: Boone's curve calibrated
   .omit2008        = c(TRUE,      TRUE,            TRUE,         FALSE,    TRUE,           FALSE), # B2, B4 = B, B3 plus the windows spanning 2008-2009
-  status           = c("SKIP",    "SKIP",          "SKIP",       "SKIP",   "SKIP",         NA) # B done 2026-12-08; C 2026-12-09; B2, B3 2026-12-10 (queue mpb_queue_2026-12-10_B2B3.rds); D not yet
+  status           = c("SKIP",    "SKIP",          NA,           "SKIP",   "SKIP",         "SKIP") # B done 2026-12-08; C 2026-12-09; B2, B3, B4 2026-12-10 (queues mpb_queue_2026-12-10_B2B3.rds, _B4.rds); D relaunched 2026-12-10
 )
 
 if (!nzchar(Sys.getenv("TMUX"))) stop("Run expt.R inside tmux")

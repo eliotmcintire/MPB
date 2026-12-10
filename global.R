@@ -28,7 +28,7 @@ inSim <- SpaDES.project::setupProject(
   ## free, and its reservations ledger keeps the concurrent fits from overbooking a host
   coreForFit = c("localhost", "birds", "biomass", "camas", "carbon", "caribou", "coco",
                  "core", "dougfir", "fire", "mpb", "sbw"),
-  concurrentFits = 16, # windows fitted at once (30 workers each)
+  concurrentFits = 20, # windows fitted at once (30 workers each); 20 x 30 = 600 of the 608 cores in coreForFit
   paths = list(projectPath = "~/GitHub/MPB",
                cachePath = "cache",
                outputPath = file.path("outputs", .runName)),

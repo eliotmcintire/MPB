@@ -10,12 +10,12 @@ Require::Install("PredictiveEcology/SpaDES.project@paneTitleStatus (>= 1.2.0.905
 outs <- SpaDES.project::preRunSetupProject(file = "global.R", upTo = "params")
 
 df <- data.frame(
-  .studyAreaType   = c("kevan",   "kevanBuffer25", "ecoregions", "kevan"), # B, C, D, B2
-  .res             = c(500,       500,             250,          500),
-  .likelihoodCells = c("allPine", "allPine",       "attacked",   "allPine"),
-  .growth          = c("Ricker",  "Ricker",        "Boone2011",  "Ricker"), # Ricker: fitted growth (Kevan's densities sit below the Boone curve's Allee threshold); C matches B
-  .omit2008        = c(TRUE,      TRUE,            TRUE,         FALSE), # B2 = B plus the windows spanning 2008-2009
-  status           = c("SKIP",    "SKIP",          "SKIP",       NA) # B done 2026-12-08; C run 2026-12-09 (queue mpb_queue_2026-12-09_C.rds); D not yet
+  .studyAreaType   = c("kevan",   "kevanBuffer25", "ecoregions", "kevan",  "kevan"), # B, C, D, B2, B3
+  .res             = c(500,       500,             250,          500,      500),
+  .likelihoodCells = c("allPine", "allPine",       "attacked",   "allPine", "allPine"),
+  .growth          = c("Ricker",  "Ricker",        "Boone2011",  "Ricker", "Boone2011fit"), # Ricker: fitted growth (Kevan's densities sit below the Boone curve's Allee threshold); C matches B; B3: Boone's curve calibrated
+  .omit2008        = c(TRUE,      TRUE,            TRUE,         FALSE,    TRUE), # B2 = B plus the windows spanning 2008-2009
+  status           = c("SKIP",    "SKIP",          "SKIP",       NA,       NA) # B done 2026-12-08; C run 2026-12-09 (queue mpb_queue_2026-12-09_C.rds); D not yet
 )
 
 if (!nzchar(Sys.getenv("TMUX"))) stop("Run expt.R inside tmux")

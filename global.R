@@ -16,7 +16,7 @@ inSim <- SpaDES.project::setupProject(
                                                # "ecoregions": LandR_MPB_studyArea's own study area, fitted on the modules' data
                      .res = 500,               # metres. "kevan*": a grid aligned with Kevan's; "ecoregions": 250 (LCC2005) or a multiple
                      .likelihoodCells = "attacked", # mpbRedTopSpread: "allPine" also scores unattacked pine cells
-                     .growth = "Boone2011",    # mpbRedTopSpread dataset: "Ricker" fits the growth curve with the kernel
+                     .growth = "Boone2011",    # mpbRedTopSpread dataset: "Ricker" fits the growth curve with the kernel; "Boone2011fit" calibrates Boone's
                      .windowsToFit = NA,       # e.g. c("X2009_X2010", "X2016_X2017"); NA: all
                      .omit2008 = TRUE),        # FALSE: also fit the windows spanning 2008-2009 (B2: the effect of the BC immigration)
   .studyAreaType = .studyAreaType,

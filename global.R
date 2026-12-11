@@ -19,13 +19,18 @@ inSim <- SpaDES.project::setupProject(
                      .growth = "Boone2011",    # mpbRedTopSpread dataset: "Ricker" fits the growth curve with the kernel; "Boone2011fit" calibrates Boone's
                      .windowsToFit = NA,       # e.g. c("X2009_X2010", "X2016_X2017"); NA: all
                      .omit2008 = TRUE,         # FALSE: also fit the windows spanning 2008-2009 (B2: the effect of the BC immigration)
-                     .hostDepletion = "fixed"), # mpbRedTopSpread: "fit" fits the host per ha with the kernel
+                     .hostDepletion = "fixed", # mpbRedTopSpread: "fit" fits the host per ha with the kernel
+                     .kernel = "Weibull3",     # mpbRedTopSpread dispersalKernel: also "twodt", "GeneralizedGamma"
+                     .fitNBsize = FALSE,       # TRUE: fit the negative binomial size (fixed 0.2 otherwise)
+                     .stayHome = FALSE,        # TRUE: fit the share of dispersers that stay in their cell
+                     .runSuffix = ""),         # appended to the run name, e.g. "_v2" for fits after a module change
   .studyAreaType = .studyAreaType,
   .res = .res,
   .runName = paste0(.studyAreaType, "_", .res, if (.likelihoodCells != "attacked") paste0("_", .likelihoodCells),
                     if (.growth != "Boone2011") paste0("_", .growth), if (!isTRUE(.omit2008)) "_with2008",
-                    if (!identical(.hostDepletion, "fixed")) "_hostFit",
-                    if (!all(is.na(.windowsToFit))) "_someWindows"), # a subset never overwrites the full run's outputs
+                    if (!identical(.hostDepletion, "fixed")) "_hostFit", if (.kernel != "Weibull3") paste0("_", .kernel),
+                    if (isTRUE(.fitNBsize)) "_nbSize", if (isTRUE(.stayHome)) "_stayHome",
+                    .runSuffix, if (!all(is.na(.windowsToFit))) "_someWindows"), # a subset never overwrites the full run's outputs
   ## every window's cluster may use any of these; clusters' planner places its workers where cores and memory are
   ## free, and its reservations ledger keeps the concurrent fits from overbooking a host
   coreForFit = c("localhost", "birds", "biomass", "camas", "carbon", "caribou", "coco",
@@ -78,6 +83,9 @@ inSim <- SpaDES.project::setupProject(
            dataset = .growth,
            windowsToFit = .windowsToFit,
            hostDepletion = .hostDepletion,
+           dispersalKernel = .kernel,
+           fitNBsize = .fitNBsize,
+           stayHome = .stayHome,
            omitTransitions = if (isTRUE(.omit2008) && .studyAreaType %in% c("kevan", "kevanBuffer25")) "X2008_X2009", # immigration from BC: its cause is outside these grids
            # .useCache = c(".inputObjects", "init", "dispersalFit"),
            # .runName = "MPB",

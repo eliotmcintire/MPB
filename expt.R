@@ -9,13 +9,21 @@ Require::Install("PredictiveEcology/SpaDES.project@paneTitleStatus (>= 1.2.0.905
 ## install the packages once, here, so the workers only read the library
 outs <- SpaDES.project::preRunSetupProject(file = "global.R", upTo = "params")
 
-df <- data.frame(
-  .studyAreaType   = c("kevan",   "kevanBuffer25", "ecoregions", "kevan",  "kevan",        "kevan"), # B, C, D, B2, B3, B4
-  .res             = c(500,       500,             500,          500,      500,            500), # D at 250 m took ~1-2 weeks (11 min median per generation); 500 m as B
-  .likelihoodCells = c("allPine", "allPine",       "attacked",   "allPine", "allPine",      "allPine"),
-  .growth          = c("Ricker",  "Ricker",        "Boone2011fit", "Ricker", "Boone2011fit", "Boone2011fit"), # Ricker: fitted growth (Kevan's densities sit below the Boone curve's Allee threshold); C matches B; D, B3, B4: Boone's curve calibrated
-  .omit2008        = c(TRUE,      TRUE,            TRUE,         FALSE,    TRUE,           FALSE), # B2, B4 = B, B3 plus the windows spanning 2008-2009
-  status           = c("SKIP",    "SKIP",          NA,           "SKIP",   "SKIP",         "SKIP") # B done 2026-12-08; C 2026-12-09; B2, B3, B4 2026-12-10 (queues mpb_queue_2026-12-10_B2B3.rds, _B4.rds); D relaunched 2026-12-10 at 250 m (queue mpb_queue_2026-12-11_D250.rds, 17 windows fitted), 2026-12-11 at 500 m
+## Earlier runs: B, C (2026-12-08/09); B2, B3, B4 (2026-12-10); D at 250 m, then 500 m (2026-12-11, old code, stopped).
+## Their queues are archived as mpb_queue_<date>_<runs>.rds.
+## 2026-12-11 "v2": the new optimizer (log10 mean distance, up to 1000 generations with clusters' early stop,
+## 100 km cap), fitted NB dispersion, C++ distances. B6-B10 differ only in the kernel / host; D is B6's model on
+## the ecoregions.
+v2 <- function(...) data.frame(.studyAreaType = "kevan", .res = 500, .likelihoodCells = "allPine",
+                               .growth = "Boone2011fit", .omit2008 = TRUE, .fitNBsize = TRUE, .hostDepletion = "fixed",
+                               .kernel = "Weibull3", .runSuffix = "_v2", .concurrentFits = 4, status = NA, ...)
+df <- rbind(
+  v2(),                                            # B6: B3 on the new optimizer, NB size fitted
+  transform(v2(), .hostDepletion = "fit"),         # B7: B6 + fitted host per ha
+  transform(v2(), .kernel = "twodt"),              # B8: B6 with the 2Dt kernel
+  transform(v2(), .kernel = "GeneralizedGamma"),   # B9: B6 with the generalized gamma kernel
+  transform(v2(), .kernel = "mixWeibull"),         # B10: B6 with a short (no wind) + long (wind) Weibull mixture
+  transform(v2(), .studyAreaType = "ecoregions", .likelihoodCells = "attacked", .concurrentFits = 6) # D on v2
 )
 
 if (!nzchar(Sys.getenv("TMUX"))) stop("Run expt.R inside tmux")

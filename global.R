@@ -23,7 +23,8 @@ inSim <- SpaDES.project::setupProject(
                      .kernel = "Weibull3",     # mpbRedTopSpread dispersalKernel: also "twodt", "GeneralizedGamma"
                      .fitNBsize = FALSE,       # TRUE: fit the negative binomial size (fixed 0.2 otherwise)
                      .stayHome = FALSE,        # TRUE: fit the share of dispersers that stay in their cell
-                     .runSuffix = ""),         # appended to the run name, e.g. "_v2" for fits after a module change
+                     .runSuffix = "",
+                     .concurrentFits = 15),    # windows fitted at once (30 workers each); lower it when several runs share the cluster         # appended to the run name, e.g. "_v2" for fits after a module change
   .studyAreaType = .studyAreaType,
   .res = .res,
   .runName = paste0(.studyAreaType, "_", .res, if (.likelihoodCells != "attacked") paste0("_", .likelihoodCells),
@@ -35,7 +36,7 @@ inSim <- SpaDES.project::setupProject(
   ## free, and its reservations ledger keeps the concurrent fits from overbooking a host
   coreForFit = c("localhost", "birds", "biomass", "camas", "carbon", "caribou", "coco",
                  "core", "dougfir", "fire", "mpb", "sbw", "abies", "pinus", "acer", "landr", "kodama"),
-  concurrentFits = 15, # windows fitted at once per run (30 workers each): 450 of the 704 cores, leaving room for a second run
+  concurrentFits = .concurrentFits, # windows fitted at once per run (30 workers each); the cluster has 704 cores
   paths = list(projectPath = "~/GitHub/MPB",
                cachePath = "cache",
                outputPath = file.path("outputs", .runName)),

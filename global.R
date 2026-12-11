@@ -27,8 +27,8 @@ inSim <- SpaDES.project::setupProject(
   ## every window's cluster may use any of these; clusters' planner places its workers where cores and memory are
   ## free, and its reservations ledger keeps the concurrent fits from overbooking a host
   coreForFit = c("localhost", "birds", "biomass", "camas", "carbon", "caribou", "coco",
-                 "core", "dougfir", "fire", "mpb", "sbw"),
-  concurrentFits = 20, # windows fitted at once (30 workers each); 20 x 30 = 600 of the 608 cores in coreForFit
+                 "core", "dougfir", "fire", "mpb", "sbw", "abies", "pinus", "acer", "landr", "kodama"),
+  concurrentFits = 23, # windows fitted at once (30 workers each); 23 x 30 = 690 of the 704 cores in coreForFit
   paths = list(projectPath = "~/GitHub/MPB",
                cachePath = "cache",
                outputPath = file.path("outputs", .runName)),

@@ -18,17 +18,19 @@ inSim <- SpaDES.project::setupProject(
                      .likelihoodCells = "attacked", # mpbRedTopSpread: "allPine" also scores unattacked pine cells
                      .growth = "Boone2011",    # mpbRedTopSpread dataset: "Ricker" fits the growth curve with the kernel; "Boone2011fit" calibrates Boone's
                      .windowsToFit = NA,       # e.g. c("X2009_X2010", "X2016_X2017"); NA: all
-                     .omit2008 = TRUE),        # FALSE: also fit the windows spanning 2008-2009 (B2: the effect of the BC immigration)
+                     .omit2008 = TRUE,         # FALSE: also fit the windows spanning 2008-2009 (B2: the effect of the BC immigration)
+                     .hostDepletion = "fixed"), # mpbRedTopSpread: "fit" fits the host per ha with the kernel
   .studyAreaType = .studyAreaType,
   .res = .res,
   .runName = paste0(.studyAreaType, "_", .res, if (.likelihoodCells != "attacked") paste0("_", .likelihoodCells),
                     if (.growth != "Boone2011") paste0("_", .growth), if (!isTRUE(.omit2008)) "_with2008",
+                    if (!identical(.hostDepletion, "fixed")) "_hostFit",
                     if (!all(is.na(.windowsToFit))) "_someWindows"), # a subset never overwrites the full run's outputs
   ## every window's cluster may use any of these; clusters' planner places its workers where cores and memory are
   ## free, and its reservations ledger keeps the concurrent fits from overbooking a host
   coreForFit = c("localhost", "birds", "biomass", "camas", "carbon", "caribou", "coco",
                  "core", "dougfir", "fire", "mpb", "sbw", "abies", "pinus", "acer", "landr", "kodama"),
-  concurrentFits = 23, # windows fitted at once (30 workers each); 23 x 30 = 690 of the 704 cores in coreForFit
+  concurrentFits = 15, # windows fitted at once per run (30 workers each): 450 of the 704 cores, leaving room for a second run
   paths = list(projectPath = "~/GitHub/MPB",
                cachePath = "cache",
                outputPath = file.path("outputs", .runName)),
@@ -75,6 +77,7 @@ inSim <- SpaDES.project::setupProject(
            likelihoodCells = .likelihoodCells,
            dataset = .growth,
            windowsToFit = .windowsToFit,
+           hostDepletion = .hostDepletion,
            omitTransitions = if (isTRUE(.omit2008) && .studyAreaType %in% c("kevan", "kevanBuffer25")) "X2008_X2009", # immigration from BC: its cause is outside these grids
            # .useCache = c(".inputObjects", "init", "dispersalFit"),
            # .runName = "MPB",

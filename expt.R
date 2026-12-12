@@ -28,9 +28,22 @@ v3 <- function(...) {
   d$.windowsToFit <- I(list(c("X2009_X2010", "X2010_X2011", "X2011_X2012", "X2012_X2013")))
   d
 }
+## v3 finished (B6v3, B11); its queue is archived as mpb_queue_2026-12-12_v3.rds.
+## 2026-12-12 "v4": the objective no longer replaces an attacked cell's -Inf log-likelihood with the lowest finite
+## one (that let D's fits predict 0 for almost every attacked cell); a fit that gives an attacked cell no beetles
+## is refused. Each window also reports in-sample AUC and R2 (outputs/<run>/mpbRedTopSpread/fitMetrics).
+## D is refitted on all pine cells, with and without the background, on the six windows v2 fitted.
+v4 <- function(...) {
+  d <- v3(...)
+  d$.runSuffix <- "_v4"
+  d
+}
+dWindows <- I(list(c("X2005_X2006", "X2006_X2007", "X2007_X2008", "X2008_X2009", "X2009_X2010", "X2010_X2011")))
 df <- rbind(
-  v3(.background = FALSE),    # B6v3: B6 with the wider growth bound
-  v3(.background = TRUE)      # B11: B6v3 + background
+  v4(.background = FALSE),    # B6v4
+  v4(.background = TRUE),     # B11v4: B6v4 + background
+  transform(v4(.background = FALSE), .studyAreaType = "ecoregions", .concurrentFits = 6, .windowsToFit = dWindows), # Dv4
+  transform(v4(.background = TRUE), .studyAreaType = "ecoregions", .concurrentFits = 6, .windowsToFit = dWindows)   # D11v4
 )
 
 if (!nzchar(Sys.getenv("TMUX"))) stop("Run expt.R inside tmux")

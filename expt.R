@@ -17,13 +17,20 @@ outs <- SpaDES.project::preRunSetupProject(file = "global.R", upTo = "params")
 v2 <- function(...) data.frame(.studyAreaType = "kevan", .res = 500, .likelihoodCells = "allPine",
                                .growth = "Boone2011fit", .omit2008 = TRUE, .fitNBsize = TRUE, .hostDepletion = "fixed",
                                .kernel = "Weibull3", .runSuffix = "_v2", .concurrentFits = 4, status = NA, ...)
+## v2 (B6-B10, D) stopped after each core group's first window: its second could not start workers on kodama,
+## whose disk is full. Its queue is archived as mpb_queue_2026-12-12_v2.rds.
+## 2026-12-12 "v3": booneShift's upper bound 2 -> 4 (fits sat on 2). B11 adds a share of dispersers that land at
+## random over the pine cells (p_background, 0 to 1: whether, and how much); B6v3 is its nested model. Both on v2's
+## four one-year windows, for a direct comparison.
+v3 <- function(...) {
+  d <- v2(...)
+  d$.runSuffix <- "_v3"
+  d$.windowsToFit <- I(list(c("X2009_X2010", "X2010_X2011", "X2011_X2012", "X2012_X2013")))
+  d
+}
 df <- rbind(
-  v2(),                                            # B6: B3 on the new optimizer, NB size fitted
-  transform(v2(), .hostDepletion = "fit"),         # B7: B6 + fitted host per ha
-  transform(v2(), .kernel = "twodt"),              # B8: B6 with the 2Dt kernel
-  transform(v2(), .kernel = "GeneralizedGamma"),   # B9: B6 with the generalized gamma kernel
-  transform(v2(), .kernel = "mixWeibull"),         # B10: B6 with a short (no wind) + long (wind) Weibull mixture
-  transform(v2(), .studyAreaType = "ecoregions", .likelihoodCells = "attacked", .concurrentFits = 6) # D on v2
+  v3(.background = FALSE),    # B6v3: B6 with the wider growth bound
+  v3(.background = TRUE)      # B11: B6v3 + background
 )
 
 if (!nzchar(Sys.getenv("TMUX"))) stop("Run expt.R inside tmux")

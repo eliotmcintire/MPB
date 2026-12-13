@@ -52,18 +52,39 @@ v5 <- function(...) {
   d
 }
 v5D <- function(...) transform(v5(...), .studyAreaType = "ecoregions", .concurrentFits = 6, .windowsToFit = dWindows)
-df <- rbind(
+## v5's kevan fits stopped short of their nested models' optima (B6v4 and B12 worse than B6v3), so its
+## likelihood-ratio tests were not valid. Its queue is archived as mpb_queue_2026-12-13_v5.rds once D12/D13 finish.
+## 2026-12-13 "v6": each model's population starts from the best fits of the models it nests (seedFits), so it
+## cannot end worse than them; two random seeds per model. kevan only; D follows when D12/D13 finish.
+seedRuns <- c(B6v3 = "kevan_500_allPine_Boone2011fit_nbSize_v3_someWindows",
+              B6v4 = "kevan_500_allPine_Boone2011fit_nbSize_v4_someWindows",
+              B12 = "kevan_500_allPine_Boone2011fit_nbSize_immigration_v5_someWindows",
+              B13 = "kevan_500_allPine_Boone2011fit_mixWeibull_nbSize_immigration_v5_someWindows")
+v6 <- function(seeds, fitSeed, ...) {
+  d <- v4(...)
+  d$.runSuffix <- "_v6"
+  d$.seedFits <- I(list(unname(seedRuns[seeds])))
+  d$.fitSeed <- fitSeed
+  d
+}
+df6 <- do.call(rbind, lapply(1:2, function(s) rbind(
+  v6(c("B6v3", "B6v4"), s, .immigration = FALSE),                                                 # B6v6
+  v6(c("B6v3", "B6v4", "B12"), s, .immigration = TRUE),                                           # B12v6
+  transform(v6(c("B6v3", "B6v4", "B12", "B13"), s, .immigration = TRUE), .kernel = "mixWeibull")  # B13v6
+)))
+df5 <- rbind(
   v5(.immigration = TRUE),                                          # B12: B6v4 + immigrants
   transform(v5(.immigration = TRUE), .kernel = "mixWeibull"),       # B13: B12 + long-distance kernel
   v5D(.immigration = TRUE),                                         # D12: Dv4 + immigrants
   transform(v5D(.immigration = TRUE), .kernel = "mixWeibull")       # D13: D12 + long-distance kernel
 )
+df <- df6
 
 if (!nzchar(Sys.getenv("TMUX"))) stop("Run expt.R inside tmux")
 SpaDES.project::experimentTmux(
   df          = df,
   global_path = normalizePath("global.R"),
   n_workers   = sum(is.na(df$status)),
-  queue_path  = normalizePath("mpb_queue_v5.rds", mustWork = FALSE), # v4's mpb_queue.rds still has Dv4 running
+  queue_path  = normalizePath("mpb_queue_v6.rds", mustWork = FALSE), # v5's queue (mpb_queue_v5.rds) still has D12, D13 running
   on_error    = "stop" # the pane keeps the error and traceback
 )

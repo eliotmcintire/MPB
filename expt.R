@@ -53,10 +53,10 @@ v5 <- function(...) {
 }
 v5D <- function(...) transform(v5(...), .studyAreaType = "ecoregions", .concurrentFits = 6, .windowsToFit = dWindows)
 df <- rbind(
-  v5(.immigration = TRUE),                           # B12: B6v4 + immigrants
-  v5(.immigration = TRUE, .kernel = "mixWeibull"),   # B13: B12 + long-distance kernel
-  v5D(.immigration = TRUE),                          # D12: Dv4 + immigrants
-  v5D(.immigration = TRUE, .kernel = "mixWeibull")   # D13: D12 + long-distance kernel
+  v5(.immigration = TRUE),                                          # B12: B6v4 + immigrants
+  transform(v5(.immigration = TRUE), .kernel = "mixWeibull"),       # B13: B12 + long-distance kernel
+  v5D(.immigration = TRUE),                                         # D12: Dv4 + immigrants
+  transform(v5D(.immigration = TRUE), .kernel = "mixWeibull")       # D13: D12 + long-distance kernel
 )
 
 if (!nzchar(Sys.getenv("TMUX"))) stop("Run expt.R inside tmux")

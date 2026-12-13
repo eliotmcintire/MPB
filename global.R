@@ -23,7 +23,7 @@ inSim <- SpaDES.project::setupProject(
                      .kernel = "Weibull3",     # mpbRedTopSpread dispersalKernel: also "twodt", "GeneralizedGamma"
                      .fitNBsize = FALSE,       # TRUE: fit the negative binomial size (fixed 0.2 otherwise)
                      .stayHome = FALSE,        # TRUE: fit the share of dispersers that stay in their cell
-                     .background = FALSE,      # TRUE: fit the share of dispersers that land at random over the pine cells
+                     .immigration = FALSE,     # TRUE: fit immigrants from outside the study area (a number, declining west to east)
                      .runSuffix = "",
                      .concurrentFits = 15),    # windows fitted at once (30 workers each); lower it when several runs share the cluster         # appended to the run name, e.g. "_v2" for fits after a module change
   .studyAreaType = .studyAreaType,
@@ -32,7 +32,7 @@ inSim <- SpaDES.project::setupProject(
                     if (.growth != "Boone2011") paste0("_", .growth), if (!isTRUE(.omit2008)) "_with2008",
                     if (!identical(.hostDepletion, "fixed")) "_hostFit", if (.kernel != "Weibull3") paste0("_", .kernel),
                     if (isTRUE(.fitNBsize)) "_nbSize", if (isTRUE(.stayHome)) "_stayHome",
-                    if (isTRUE(.background)) "_background",
+                    if (isTRUE(.immigration)) "_immigration",
                     .runSuffix, if (!all(is.na(.windowsToFit))) "_someWindows"), # a subset never overwrites the full run's outputs
   ## every window's cluster may use any of these; clusters' planner places its workers where cores and memory are
   ## free, and its reservations ledger keeps the concurrent fits from overbooking a host
@@ -89,7 +89,7 @@ inSim <- SpaDES.project::setupProject(
            dispersalKernel = .kernel,
            fitNBsize = .fitNBsize,
            stayHome = .stayHome,
-           background = .background,
+           immigration = .immigration,
            omitTransitions = if (isTRUE(.omit2008) && .studyAreaType %in% c("kevan", "kevanBuffer25")) "X2008_X2009", # immigration from BC: its cause is outside these grids
            # .useCache = c(".inputObjects", "init", "dispersalFit"),
            # .runName = "MPB",

@@ -39,11 +39,24 @@ v4 <- function(...) {
   d
 }
 dWindows <- I(list(c("X2005_X2006", "X2006_X2007", "X2007_X2008", "X2008_X2009", "X2009_X2010", "X2010_X2011")))
+## v4 ran B6v4, B11v4 (done) and Dv4 (B6v4's model on the ecoregions); D11v4 was stopped: "background" was a share
+## of the internal dispersers, spread evenly, so it could neither bring beetles in nor tell immigration from
+## long-distance spread inside the study area. Its queue is mpb_queue.rds until Dv4 finishes.
+## 2026-12-12 "v5": three sources. Local and long-distance dispersal from inside the study area (mixWeibull: short,
+## no wind + long, with wind, its CV now at most 2) and immigrants from outside it (a number of trees, declining
+## exponentially eastward from the west edge; 0 is none). Nested on v4's base (B6v4, Dv4):
+##   base -> + immigrants (Weibull3) -> + immigrants + long kernel (mixWeibull)
+v5 <- function(...) {
+  d <- v4(...)
+  d$.runSuffix <- "_v5"
+  d
+}
+v5D <- function(...) transform(v5(...), .studyAreaType = "ecoregions", .concurrentFits = 6, .windowsToFit = dWindows)
 df <- rbind(
-  v4(.background = FALSE),    # B6v4
-  v4(.background = TRUE),     # B11v4: B6v4 + background
-  transform(v4(.background = FALSE), .studyAreaType = "ecoregions", .concurrentFits = 6, .windowsToFit = dWindows), # Dv4
-  transform(v4(.background = TRUE), .studyAreaType = "ecoregions", .concurrentFits = 6, .windowsToFit = dWindows)   # D11v4
+  v5(.immigration = TRUE),                           # B12: B6v4 + immigrants
+  v5(.immigration = TRUE, .kernel = "mixWeibull"),   # B13: B12 + long-distance kernel
+  v5D(.immigration = TRUE),                          # D12: Dv4 + immigrants
+  v5D(.immigration = TRUE, .kernel = "mixWeibull")   # D13: D12 + long-distance kernel
 )
 
 if (!nzchar(Sys.getenv("TMUX"))) stop("Run expt.R inside tmux")
@@ -51,6 +64,6 @@ SpaDES.project::experimentTmux(
   df          = df,
   global_path = normalizePath("global.R"),
   n_workers   = sum(is.na(df$status)),
-  queue_path  = normalizePath("mpb_queue.rds", mustWork = FALSE),
+  queue_path  = normalizePath("mpb_queue_v5.rds", mustWork = FALSE), # v4's mpb_queue.rds still has Dv4 running
   on_error    = "stop" # the pane keeps the error and traceback
 )

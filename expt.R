@@ -86,19 +86,37 @@ df7 <- do.call(rbind, lapply(1:2, function(s) {
   d$.concurrentFits <- 2
   d
 }))
+## "v8" (to launch when D12/D13 finish): D12 and D13 again with 60 workers per fit (NP 60), two seeds, each from
+## the best of Dv4 (where it has a fit), D12v5 and D13v5. Two windows at a time per run.
+dSeedRuns <- c(Dv4 = "ecoregions_500_allPine_Boone2011fit_nbSize_v4_someWindows",
+               D12 = "ecoregions_500_allPine_Boone2011fit_nbSize_immigration_v5_someWindows",
+               D13 = "ecoregions_500_allPine_Boone2011fit_mixWeibull_nbSize_immigration_v5_someWindows")
+v8D <- function(seeds, fitSeed, ...) {
+  d <- v5D(...)
+  d$.runSuffix <- "_v8"
+  d$.seedFits <- I(list(unname(dSeedRuns[seeds])))
+  d$.fitSeed <- fitSeed
+  d$.nCoresNeeded <- 60
+  d$.concurrentFits <- 2
+  d
+}
+df8 <- do.call(rbind, lapply(1:2, function(s) rbind(
+  v8D(c("Dv4", "D12"), s, .immigration = TRUE),                                                 # D12v8
+  transform(v8D(c("Dv4", "D12", "D13"), s, .immigration = TRUE), .kernel = "mixWeibull")        # D13v8
+)))
 df5 <- rbind(
   v5(.immigration = TRUE),                                          # B12: B6v4 + immigrants
   transform(v5(.immigration = TRUE), .kernel = "mixWeibull"),       # B13: B12 + long-distance kernel
   v5D(.immigration = TRUE),                                         # D12: Dv4 + immigrants
   transform(v5D(.immigration = TRUE), .kernel = "mixWeibull")       # D13: D12 + long-distance kernel
 )
-df <- df7
+df <- df8
 
 if (!nzchar(Sys.getenv("TMUX"))) stop("Run expt.R inside tmux")
 SpaDES.project::experimentTmux(
   df          = df,
   global_path = normalizePath("global.R"),
   n_workers   = sum(is.na(df$status)),
-  queue_path  = normalizePath("mpb_queue_v7.rds", mustWork = FALSE), # v5's queue (mpb_queue_v5.rds) still has D12, D13 running
+  queue_path  = normalizePath("mpb_queue_v8.rds", mustWork = FALSE), # v7 (mpb_queue_v7.rds) may still be running
   on_error    = "stop" # the pane keeps the error and traceback
 )

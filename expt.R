@@ -74,15 +74,16 @@ df6 <- do.call(rbind, lapply(1:2, function(s) rbind(
 )))
 ## v6 finished: B6 and B12 agreed across the two seeds, B13 did not (2010-11: 9244.8 vs 9268.0; 2012-13: 15716.8
 ## vs 15692.0). Its queue is archived as mpb_queue_2026-12-13_v6.rds.
-## 2026-12-14 "v7": B13 again with NP = 120 (4 rounds of the 30 workers, ~11 x its 11 parameters), from every
-## earlier kevan fit's best, two seeds.
+## 2026-12-14 "v7": B13 again with 60 workers per fit, so NP = 60 (was 30), from every earlier kevan fit's best,
+## two seeds. Two windows at a time per run, to leave cores for other jobs.
 v6Runs <- unlist(lapply(1:2, function(s) paste0("kevan_500_allPine_Boone2011fit_", c("nbSize", "nbSize_immigration",
   "mixWeibull_nbSize_immigration"), "_seed", s, "_v6_someWindows")))
 df7 <- do.call(rbind, lapply(1:2, function(s) {
   d <- transform(v6(c("B6v3", "B6v4", "B12", "B13"), s, .immigration = TRUE), .kernel = "mixWeibull")
   d$.seedFits <- I(list(c(unname(seedRuns), v6Runs)))
   d$.runSuffix <- "_v7"
-  d$.NP <- 120
+  d$.nCoresNeeded <- 60
+  d$.concurrentFits <- 2
   d
 }))
 df5 <- rbind(

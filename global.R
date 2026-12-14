@@ -26,6 +26,7 @@ inSim <- SpaDES.project::setupProject(
                      .immigration = FALSE,     # TRUE: fit immigrants from outside the study area (a number, declining west to east)
                      .seedFits = NA,           # run names whose best fit per window starts the population (nested models)
                      .fitSeed = NA,            # random seed per fit; NA: not set
+                     .NP = NA,                 # DEoptim population size; NA: one member per worker (30)
                      .runSuffix = "",
                      .concurrentFits = 15),    # windows fitted at once (30 workers each); lower it when several runs share the cluster         # appended to the run name, e.g. "_v2" for fits after a module change
   .studyAreaType = .studyAreaType,
@@ -35,7 +36,7 @@ inSim <- SpaDES.project::setupProject(
                     if (!identical(.hostDepletion, "fixed")) "_hostFit", if (.kernel != "Weibull3") paste0("_", .kernel),
                     if (isTRUE(.fitNBsize)) "_nbSize", if (isTRUE(.stayHome)) "_stayHome",
                     if (isTRUE(.immigration)) "_immigration",
-                    if (!is.na(.fitSeed)) paste0("_seed", .fitSeed),
+                    if (!is.na(.fitSeed)) paste0("_seed", .fitSeed), if (!is.na(.NP)) paste0("_NP", .NP),
                     .runSuffix, if (!all(is.na(.windowsToFit))) "_someWindows"), # a subset never overwrites the full run's outputs
   ## every window's cluster may use any of these; clusters' planner places its workers where cores and memory are
   ## free, and its reservations ledger keeps the concurrent fits from overbooking a host
@@ -95,6 +96,7 @@ inSim <- SpaDES.project::setupProject(
            immigration = .immigration,
            seedFits = .seedFits,
            fitSeed = as.integer(.fitSeed),
+           NP = as.integer(.NP),
            omitTransitions = if (isTRUE(.omit2008) && .studyAreaType %in% c("kevan", "kevanBuffer25")) "X2008_X2009", # immigration from BC: its cause is outside these grids
            # .useCache = c(".inputObjects", "init", "dispersalFit"),
            # .runName = "MPB",

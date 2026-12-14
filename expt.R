@@ -72,19 +72,32 @@ df6 <- do.call(rbind, lapply(1:2, function(s) rbind(
   v6(c("B6v3", "B6v4", "B12"), s, .immigration = TRUE),                                           # B12v6
   transform(v6(c("B6v3", "B6v4", "B12", "B13"), s, .immigration = TRUE), .kernel = "mixWeibull")  # B13v6
 )))
+## v6 finished: B6 and B12 agreed across the two seeds, B13 did not (2010-11: 9244.8 vs 9268.0; 2012-13: 15716.8
+## vs 15692.0). Its queue is archived as mpb_queue_2026-12-13_v6.rds.
+## 2026-12-14 "v7": B13 again with NP = 120 (4 rounds of the 30 workers, ~11 x its 11 parameters), from every
+## earlier kevan fit's best, two seeds.
+v6Runs <- unlist(lapply(1:2, function(s) paste0("kevan_500_allPine_Boone2011fit_", c("nbSize", "nbSize_immigration",
+  "mixWeibull_nbSize_immigration"), "_seed", s, "_v6_someWindows")))
+df7 <- do.call(rbind, lapply(1:2, function(s) {
+  d <- transform(v6(c("B6v3", "B6v4", "B12", "B13"), s, .immigration = TRUE), .kernel = "mixWeibull")
+  d$.seedFits <- I(list(c(unname(seedRuns), v6Runs)))
+  d$.runSuffix <- "_v7"
+  d$.NP <- 120
+  d
+}))
 df5 <- rbind(
   v5(.immigration = TRUE),                                          # B12: B6v4 + immigrants
   transform(v5(.immigration = TRUE), .kernel = "mixWeibull"),       # B13: B12 + long-distance kernel
   v5D(.immigration = TRUE),                                         # D12: Dv4 + immigrants
   transform(v5D(.immigration = TRUE), .kernel = "mixWeibull")       # D13: D12 + long-distance kernel
 )
-df <- df6
+df <- df7
 
 if (!nzchar(Sys.getenv("TMUX"))) stop("Run expt.R inside tmux")
 SpaDES.project::experimentTmux(
   df          = df,
   global_path = normalizePath("global.R"),
   n_workers   = sum(is.na(df$status)),
-  queue_path  = normalizePath("mpb_queue_v6.rds", mustWork = FALSE), # v5's queue (mpb_queue_v5.rds) still has D12, D13 running
+  queue_path  = normalizePath("mpb_queue_v7.rds", mustWork = FALSE), # v5's queue (mpb_queue_v5.rds) still has D12, D13 running
   on_error    = "stop" # the pane keeps the error and traceback
 )

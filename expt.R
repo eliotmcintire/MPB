@@ -150,6 +150,6 @@ SpaDES.project::experimentTmux(
   df          = df,
   global_path = normalizePath("global.R"),
   n_workers   = sum(is.na(df$status)),
-  queue_path  = normalizePath("mpb_queue_v10.rds", mustWork = FALSE), # v9 runs from mpb_queue_v9.rds; v8 (D) waits
+  queue_path  = normalizePath("mpb_queue_v10.rds", mustWork = FALSE), # v9: df9, mpb_queue_v9.rds; v8 (D) waits
   on_error    = "stop" # the pane keeps the error and traceback
 )

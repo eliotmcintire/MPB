@@ -104,19 +104,41 @@ df8 <- do.call(rbind, lapply(1:2, function(s) rbind(
   v8D(c("Dv4", "D12"), s, .immigration = TRUE),                                                 # D12v8
   transform(v8D(c("Dv4", "D12", "D13"), s, .immigration = TRUE), .kernel = "mixWeibull")        # D13v8
 )))
+## 2026-12-14 "v9" (kevan): the mixWeibull long CV cap back to 30 (it was 2; B10, without immigrants, sat at 30
+## and beat B13 by 18-51), and growth covariates. B13c = B13 with the cap at 30; B14 = B13c + cold_tolerance + smi
+## on log growth. 60 workers per fit, two seeds, from the best of B10 (v2), B12v6 and the B13 v6/v7 fits.
+b13Seeds <- c("kevan_500_allPine_Boone2011fit_mixWeibull_nbSize_v2",
+              unlist(lapply(1:2, function(s) c(
+                paste0("kevan_500_allPine_Boone2011fit_nbSize_immigration_seed", s, "_v6_someWindows"),
+                paste0("kevan_500_allPine_Boone2011fit_mixWeibull_nbSize_immigration_seed", s, "_v6_someWindows"),
+                paste0("kevan_500_allPine_Boone2011fit_mixWeibull_nbSize_immigration_seed", s, "_NP60_v7_someWindows")))))
+v9 <- function(fitSeed, ...) {
+  d <- transform(v4(.immigration = TRUE, ...), .kernel = "mixWeibull")
+  d$.runSuffix <- "_v9"
+  d$.seedFits <- I(list(b13Seeds))
+  d$.fitSeed <- fitSeed
+  d$.nCoresNeeded <- 60
+  d$.concurrentFits <- 2
+  d
+}
+df9 <- do.call(rbind, lapply(1:2, function(s) {
+  b14 <- v9(s); b14$.growthCovariates <- I(list(c("cold_tolerance", "smi")))
+  b13c <- v9(s); b13c$.growthCovariates <- I(list(NA_character_))
+  rbind(b13c, b14)   # B13c, B14
+}))
 df5 <- rbind(
   v5(.immigration = TRUE),                                          # B12: B6v4 + immigrants
   transform(v5(.immigration = TRUE), .kernel = "mixWeibull"),       # B13: B12 + long-distance kernel
   v5D(.immigration = TRUE),                                         # D12: Dv4 + immigrants
   transform(v5D(.immigration = TRUE), .kernel = "mixWeibull")       # D13: D12 + long-distance kernel
 )
-df <- df8
+df <- df9
 
 if (!nzchar(Sys.getenv("TMUX"))) stop("Run expt.R inside tmux")
 SpaDES.project::experimentTmux(
   df          = df,
   global_path = normalizePath("global.R"),
   n_workers   = sum(is.na(df$status)),
-  queue_path  = normalizePath("mpb_queue_v8.rds", mustWork = FALSE), # v7 (mpb_queue_v7.rds) may still be running
+  queue_path  = normalizePath("mpb_queue_v9.rds", mustWork = FALSE), # v8 (D) waits for v9
   on_error    = "stop" # the pane keeps the error and traceback
 )

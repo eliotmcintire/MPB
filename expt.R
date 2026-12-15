@@ -126,6 +126,16 @@ df9 <- do.call(rbind, lapply(1:2, function(s) {
   b13c <- v9(s); b13c$.growthCovariates <- I(list(NA_character_))
   rbind(b13c, b14)   # B13c, B14
 }))
+## 2026-12-15 "v10" (kevan): does the emulator start (spreadEmulator, as fireSense_spreadFit's) save DEoptim
+## generations? B13c (v9's model, no covariates), unseeded, NP 60, seed 1: a random start vs the emulator's.
+v10 <- function(method) {
+  d <- v9(1L)
+  d$.runSuffix <- "_v10"
+  d$.seedFits <- I(list(NA_character_))
+  d$.initialPopMethod <- method
+  d
+}
+df10 <- rbind(v10("random"), v10("emulator"))
 df5 <- rbind(
   v5(.immigration = TRUE),                                          # B12: B6v4 + immigrants
   transform(v5(.immigration = TRUE), .kernel = "mixWeibull"),       # B13: B12 + long-distance kernel

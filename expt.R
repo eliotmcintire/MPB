@@ -133,6 +133,7 @@ v10 <- function(method) {
   d$.runSuffix <- "_v10"
   d$.seedFits <- I(list(NA_character_))
   d$.initialPopMethod <- method
+  d$.concurrentFits <- 1 # 60 workers per run while v9 runs
   d
 }
 df10 <- rbind(v10("random"), v10("emulator"))
@@ -142,13 +143,13 @@ df5 <- rbind(
   v5D(.immigration = TRUE),                                         # D12: Dv4 + immigrants
   transform(v5D(.immigration = TRUE), .kernel = "mixWeibull")       # D13: D12 + long-distance kernel
 )
-df <- df9
+df <- df10
 
 if (!nzchar(Sys.getenv("TMUX"))) stop("Run expt.R inside tmux")
 SpaDES.project::experimentTmux(
   df          = df,
   global_path = normalizePath("global.R"),
   n_workers   = sum(is.na(df$status)),
-  queue_path  = normalizePath("mpb_queue_v9.rds", mustWork = FALSE), # v8 (D) waits for v9
+  queue_path  = normalizePath("mpb_queue_v10.rds", mustWork = FALSE), # v9 runs from mpb_queue_v9.rds; v8 (D) waits
   on_error    = "stop" # the pane keeps the error and traceback
 )

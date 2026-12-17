@@ -57,8 +57,8 @@ inSim <- SpaDES.project::setupProject(
                outputPath = file.path("outputs", .runName)),
   modules =
     paste0("achubaty/",
-           c("LandR_MPB_studyArea@development"
-           ,"mpbClimateData@development"
+           c("LandR_MPB_studyArea@scanfiAge" # PR #5; back to @development once merged
+           ,"mpbClimateData@fix/aggregateResTolerance" # PR #5; back to @development once merged
              ,"mpbMassAttacksData@master"
              ,"mpbPine@feat/pineMinAge" # PR #6; back to @development once merged
              ,"mpbRedTopSpread@kevanGrid")), # PR #2; back to @development once merged

@@ -172,7 +172,7 @@ dfB <- do.call(rbind, lapply(1:2, function(s) rbind(vB(s, c("cold_tolerance", "s
 ## with the fixed covariate scaling (v9's B14 predates it), and the same with no pine in stands under 80 years
 ## (SCANFI 2010 age). The 2008-09 windows are back in (immigration now models BC's beetles). Random start, one seed,
 ## 30 workers, the convergence rule (fireSense_spreadFit's).
-v12 <- function(pineMinAge) {
+v12 <- function(pineMinAge, pineAgeSource = "SCANFI") {
   d <- transform(v4(.immigration = TRUE), .kernel = "mixWeibull", .omit2008 = FALSE)
   d$.runSuffix <- "_v12"
   d$.windowsToFit <- I(list(c("X2008_X2009", "X2009_X2010", "X2010_X2011", "X2011_X2012", "X2012_X2013")))
@@ -181,22 +181,24 @@ v12 <- function(pineMinAge) {
   d$.nCoresNeeded <- 30
   d$.concurrentFits <- 3
   d$.pineMinAge <- pineMinAge
+  d$.pineAgeSource <- pineAgeSource
   d
 }
 df12 <- rbind(v12(0), v12(80))
+df12k <- v12(80, "kevan") # 2026-12-16: the same with the age from Kevan's data
 df5 <- rbind(
   v5(.immigration = TRUE),                                          # B12: B6v4 + immigrants
   transform(v5(.immigration = TRUE), .kernel = "mixWeibull"),       # B13: B12 + long-distance kernel
   v5D(.immigration = TRUE),                                         # D12: Dv4 + immigrants
   transform(v5D(.immigration = TRUE), .kernel = "mixWeibull")       # D13: D12 + long-distance kernel
 )
-df <- df12 # A final tests; D pine x age: dfPine[c(1, 3), ], mpb_queue_pine2.rds; B: dfB, mpb_queue_B11.rds; pine: dfPine[2, ], mpb_queue_pine1.rds; SCANFI, all pine; the two age rows (dfPine[c(1, 3), ], mpb_queue_pine2.rds) need reproducible >= 3.3.0.9006
+df <- df12k # A, Kevan age; A final tests: df12, mpb_queue_v12.rds; D pine x age: dfPine[c(1, 3), ], mpb_queue_pine2.rds; B: dfB, mpb_queue_B11.rds; pine: dfPine[2, ], mpb_queue_pine1.rds; SCANFI, all pine; the two age rows (dfPine[c(1, 3), ], mpb_queue_pine2.rds) need reproducible >= 3.3.0.9006
 
 if (!nzchar(Sys.getenv("TMUX"))) stop("Run expt.R inside tmux")
 SpaDES.project::experimentTmux(
   df          = df,
   global_path = normalizePath("global.R"),
   n_workers   = sum(is.na(df$status)),
-  queue_path  = normalizePath("mpb_queue_v12.rds", mustWork = FALSE), # pine2: D age; B11: dfB; pine1: SCANFI; v8: df8, mpb_queue_v8.rds; v10: df10, mpb_queue_v10.rds; v9: df9, mpb_queue_v9.rds
+  queue_path  = normalizePath("mpb_queue_v12k.rds", mustWork = FALSE), # v12: df12; pine2: D age; B11: dfB; pine1: SCANFI; v8: df8, mpb_queue_v8.rds; v10: df10, mpb_queue_v10.rds; v9: df9, mpb_queue_v9.rds
   on_error    = "stop" # the pane keeps the error and traceback
 )

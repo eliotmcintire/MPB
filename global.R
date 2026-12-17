@@ -31,6 +31,7 @@ inSim <- SpaDES.project::setupProject(
                      .initialPopMethod = "random", # "emulator": the starting population from spreadEmulator's GP search
                      .pineSource = "provincial", # mpbPine: "SCANFI" uses SCANFI 2005 pine cover instead of the AB/SK inventories
                      .pineMinAge = 0,          # mpbPine: pine in stands younger than this (SCANFI 2005 age) is no pine; 0: no age map
+                     .pineAgeSource = "SCANFI", # Kevan's data: "kevan" takes the age from his data, not SCANFI 2010
                      .runSuffix = "",
                      .concurrentFits = 15),    # windows fitted at once (30 workers each); lower it when several runs share the cluster         # appended to the run name, e.g. "_v2" for fits after a module change
   .studyAreaType = .studyAreaType,
@@ -43,7 +44,7 @@ inSim <- SpaDES.project::setupProject(
                     if (!all(is.na(.growthCovariates))) paste0("_cov_", paste(.growthCovariates, collapse = "_")),
                     if (!is.na(.fitSeed)) paste0("_seed", .fitSeed), if (.nCoresNeeded != 30) paste0("_NP", .nCoresNeeded),
                     if (.initialPopMethod != "random") paste0("_", .initialPopMethod),
-                    if (.pineSource != "provincial") paste0("_", .pineSource), if (.pineMinAge > 0) paste0("_age", .pineMinAge),
+                    if (.pineSource != "provincial") paste0("_", .pineSource), if (.pineMinAge > 0) paste0("_age", .pineMinAge, if (.pineAgeSource != "SCANFI") .pineAgeSource),
                     .runSuffix, if (!all(is.na(.windowsToFit))) "_someWindows"), # a subset never overwrites the full run's outputs
   ## every window's cluster may use any of these; clusters' planner places its workers where cores and memory are
   ## free, and its reservations ledger keeps the concurrent fits from overbooking a host
@@ -113,6 +114,7 @@ inSim <- SpaDES.project::setupProject(
            growthCovariates = as.character(.growthCovariates),
            initialPopMethod = .initialPopMethod,
            pineMinAge = .pineMinAge, # Kevan's data only; mpbPine's does it elsewhere
+           pineAgeSource = .pineAgeSource,
            omitTransitions = if (isTRUE(.omit2008) && .studyAreaType %in% c("kevan", "kevanBuffer25")) "X2008_X2009", # immigration from BC: its cause is outside these grids
            # .useCache = c(".inputObjects", "init", "dispersalFit"),
            # .runName = "MPB",

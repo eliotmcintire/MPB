@@ -112,6 +112,7 @@ inSim <- SpaDES.project::setupProject(
            nCoresNeeded = as.integer(.nCoresNeeded),
            growthCovariates = as.character(.growthCovariates),
            initialPopMethod = .initialPopMethod,
+           pineMinAge = .pineMinAge, # Kevan's data only; mpbPine's does it elsewhere
            omitTransitions = if (isTRUE(.omit2008) && .studyAreaType %in% c("kevan", "kevanBuffer25")) "X2008_X2009", # immigration from BC: its cause is outside these grids
            # .useCache = c(".inputObjects", "init", "dispersalFit"),
            # .runName = "MPB",

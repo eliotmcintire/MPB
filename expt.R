@@ -204,7 +204,7 @@ SpaDES.project::experimentTmux(
   global_path = normalizePath("global.R"),
   n_workers   = sum(is.na(df$status)),
   queue_path  = normalizePath("mpb_queue_B13.rds", mustWork = FALSE), # B11score: dfBscore; v12k: df12k; v12: df12; pine2: D age; B11: dfB; pine1: SCANFI; v8: df8, mpb_queue_v8.rds; v10: df10, mpb_queue_v10.rds; v9: df9, mpb_queue_v9.rds
-  devPackages = c("PredictiveEcology/clusters@fix/waitThroughBusyAllocationLock (>= 0.0.102)", # clusters#81; drop once merged
+  devPackages = c("PredictiveEcology/clusters@development (>= 0.0.103)", # #81, #82; via the dev library while fits on the stable library run
                   "PredictiveEcology/reproducible@fix/undottedLegacySidecar (>= 3.3.0.9007)"), # reproducible#736; drop once merged
   on_error    = "stop" # the pane keeps the error and traceback
 )

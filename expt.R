@@ -158,9 +158,9 @@ dfPine <- do.call(rbind, lapply(list(c("provincial", 80), c("SCANFI", 0), c("SCA
 ## 2026-12-16 "B" (kevanBuffer25: Kevan's grid plus 25 km per side, on the modules' data): A's v9 models
 ## (B13c, B14 = B13c + cold_tolerance + smi from BioSIM) on A's four windows, so A vs B shows the buffer's effect.
 ## Random start (v10: as good as seeded or emulator), two seeds, 30 workers per fit, two windows at a time.
-vB <- function(fitSeed, covariates) {
+vB <- function(fitSeed, covariates, suffix = "_v11") {
   d <- transform(v4(.immigration = TRUE), .kernel = "mixWeibull", .studyAreaType = "kevanBuffer25")
-  d$.runSuffix <- "_v11"
+  d$.runSuffix <- suffix
   d$.fitSeed <- fitSeed
   d$.nCoresNeeded <- 30
   d$.concurrentFits <- 2
@@ -169,6 +169,9 @@ vB <- function(fitSeed, covariates) {
 }
 dfB <- do.call(rbind, lapply(1:2, function(s) rbind(vB(s, c("cold_tolerance", "smi")), vB(s, NA_character_))))
 dfBscore <- transform(dfB, .validateOnly = TRUE) # 2026-12-17: forecasts and scores (Kevan area, whole B) from the saved B fits
+## 2026-12-17: v11 was NOT buffered: LandR_MPB_studyArea's cached init gave B A's 100 x 100 grid (its inputs did not
+## declare rasterToMatch; fixed in LandR_MPB_studyArea#4). v11 = A's area on the modules' data. v13 = the real B, 200 x 200.
+dfB13 <- do.call(rbind, lapply(1:2, function(s) rbind(vB(s, c("cold_tolerance", "smi"), "_v13"), vB(s, NA_character_, "_v13"))))
 ## 2026-12-16 "v12" (A, final tests before all 55 windows): B14 (mixWeibull + immigrants + cold_tolerance + smi)
 ## with the fixed covariate scaling (v9's B14 predates it), and the same with no pine in stands under 80 years
 ## (SCANFI 2010 age). The 2008-09 windows are back in (immigration now models BC's beetles). Random start, one seed,
@@ -193,14 +196,15 @@ df5 <- rbind(
   v5D(.immigration = TRUE),                                         # D12: Dv4 + immigrants
   transform(v5D(.immigration = TRUE), .kernel = "mixWeibull")       # D13: D12 + long-distance kernel
 )
-df <- dfBscore # B scores: dfBscore, mpb_queue_B11score.rds; A, Kevan age: df12k, mpb_queue_v12k.rds; A final tests: df12, mpb_queue_v12.rds; D pine x age: dfPine[c(1, 3), ], mpb_queue_pine2.rds; B: dfB, mpb_queue_B11.rds; pine: dfPine[2, ], mpb_queue_pine1.rds; SCANFI, all pine; the two age rows (dfPine[c(1, 3), ], mpb_queue_pine2.rds) need reproducible >= 3.3.0.9006
+df <- dfB13 # B, real buffer: dfB13, mpb_queue_B13.rds; B v11 scores: dfBscore, mpb_queue_B11score.rds; B scores: dfBscore, mpb_queue_B11score.rds; A, Kevan age: df12k, mpb_queue_v12k.rds; A final tests: df12, mpb_queue_v12.rds; D pine x age: dfPine[c(1, 3), ], mpb_queue_pine2.rds; B: dfB, mpb_queue_B11.rds; pine: dfPine[2, ], mpb_queue_pine1.rds; SCANFI, all pine; the two age rows (dfPine[c(1, 3), ], mpb_queue_pine2.rds) need reproducible >= 3.3.0.9006
 
 if (!nzchar(Sys.getenv("TMUX"))) stop("Run expt.R inside tmux")
 SpaDES.project::experimentTmux(
   df          = df,
   global_path = normalizePath("global.R"),
   n_workers   = sum(is.na(df$status)),
-  queue_path  = normalizePath("mpb_queue_B11score.rds", mustWork = FALSE), # v12k: df12k; v12: df12; pine2: D age; B11: dfB; pine1: SCANFI; v8: df8, mpb_queue_v8.rds; v10: df10, mpb_queue_v10.rds; v9: df9, mpb_queue_v9.rds
-  devPackages = "PredictiveEcology/clusters@fix/waitThroughBusyAllocationLock (>= 0.0.102)", # clusters#81; drop once merged
+  queue_path  = normalizePath("mpb_queue_B13.rds", mustWork = FALSE), # B11score: dfBscore; v12k: df12k; v12: df12; pine2: D age; B11: dfB; pine1: SCANFI; v8: df8, mpb_queue_v8.rds; v10: df10, mpb_queue_v10.rds; v9: df9, mpb_queue_v9.rds
+  devPackages = c("PredictiveEcology/clusters@fix/waitThroughBusyAllocationLock (>= 0.0.102)", # clusters#81; drop once merged
+                  "PredictiveEcology/reproducible@fix/undottedLegacySidecar (>= 3.3.0.9007)"), # reproducible#736; drop once merged
   on_error    = "stop" # the pane keeps the error and traceback
 )

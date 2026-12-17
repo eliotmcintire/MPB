@@ -86,7 +86,7 @@ df7 <- do.call(rbind, lapply(1:2, function(s) {
   d$.concurrentFits <- 2
   d
 }))
-## "v8" (to launch when D12/D13 finish): D12 and D13 again with 60 workers per fit (NP 60), two seeds, each from
+## "v8" (to launch when D12/D13 finish): D12 and D13 again with 30 workers per fit (NP 30; 60 until 2026-12-15), two seeds, each from
 ## the best of Dv4 (where it has a fit), D12v5 and D13v5. Two windows at a time per run.
 dSeedRuns <- c(Dv4 = "ecoregions_500_allPine_Boone2011fit_nbSize_v4_someWindows",
                D12 = "ecoregions_500_allPine_Boone2011fit_nbSize_immigration_v5_someWindows",
@@ -96,14 +96,21 @@ v8D <- function(seeds, fitSeed, ...) {
   d$.runSuffix <- "_v8"
   d$.seedFits <- I(list(unname(dSeedRuns[seeds])))
   d$.fitSeed <- fitSeed
-  d$.nCoresNeeded <- 60
+  d$.nCoresNeeded <- 30 # 2026-12-15: was 60 (Eliot)
   d$.concurrentFits <- 2
   d
 }
-df8 <- do.call(rbind, lapply(1:2, function(s) rbind(
-  v8D(c("Dv4", "D12"), s, .immigration = TRUE),                                                 # D12v8
-  transform(v8D(c("Dv4", "D12", "D13"), s, .immigration = TRUE), .kernel = "mixWeibull")        # D13v8
-)))
+## 2026-12-15: D14 = D13 + cold_tolerance + smi (BioSIM, via mpbClimateData; fixed rescaling as on kevan).
+## clusters' convergence rule (as fireSense_spreadFit's: window 300, at least 350 generations). 30 workers
+## per fit, two fits at a time per run: 6 runs x 2 x 30 = 360 of the cluster's ~700 cores.
+df8 <- do.call(rbind, lapply(1:2, function(s) {
+  d12 <- v8D(c("Dv4", "D12"), s, .immigration = TRUE)
+  d13 <- transform(v8D(c("Dv4", "D12", "D13"), s, .immigration = TRUE), .kernel = "mixWeibull")
+  d14 <- d13
+  d12$.growthCovariates <- d13$.growthCovariates <- I(list(NA_character_))
+  d14$.growthCovariates <- I(list(c("cold_tolerance", "smi")))
+  rbind(d14, d12, d13)   # D14 first: its first run builds the BioSIM covariates (~1.5 h, then cached)
+}))
 ## 2026-12-14 "v9" (kevan): the mixWeibull long CV cap back to 30 (it was 2; B10, without immigrants, sat at 30
 ## and beat B13 by 18-51), and growth covariates. B13c = B13 with the cap at 30; B14 = B13c + cold_tolerance + smi
 ## on log growth. 60 workers per fit, two seeds, from the best of B10 (v2), B12v6 and the B13 v6/v7 fits.
@@ -137,19 +144,30 @@ v10 <- function(method) {
   d
 }
 df10 <- rbind(v10("random"), v10("emulator"))
+## 2026-12-16 "pine" (D): which pine map forecasts better? D14v8 seed 1 (provincial AB/SK inventories, all pine)
+## against SCANFI 2005 pine cover, each with and without pine in stands under 80 years (SCANFI 2005 age). Same
+## model, seeds and settings as D14v8; only mpbPine's input changes. D14v8 seed 1 is the fourth fit.
+## NB the allPine likelihood scores each map's own pine cells, so the four are compared on forecasts over
+## common cells, not on their fit objectives.
+dfPine <- do.call(rbind, lapply(list(c("provincial", 80), c("SCANFI", 0), c("SCANFI", 80)), function(x) {
+  d <- df8[1, ]   # D14, seed 1
+  d$.pineSource <- x[1]
+  d$.pineMinAge <- as.numeric(x[2])
+  d
+}))
 df5 <- rbind(
   v5(.immigration = TRUE),                                          # B12: B6v4 + immigrants
   transform(v5(.immigration = TRUE), .kernel = "mixWeibull"),       # B13: B12 + long-distance kernel
   v5D(.immigration = TRUE),                                         # D12: Dv4 + immigrants
   transform(v5D(.immigration = TRUE), .kernel = "mixWeibull")       # D13: D12 + long-distance kernel
 )
-df <- df10
+df <- dfPine[2, ] # SCANFI, all pine; the two age rows (dfPine[c(1, 3), ], mpb_queue_pine2.rds) need reproducible >= 3.3.0.9006
 
 if (!nzchar(Sys.getenv("TMUX"))) stop("Run expt.R inside tmux")
 SpaDES.project::experimentTmux(
   df          = df,
   global_path = normalizePath("global.R"),
   n_workers   = sum(is.na(df$status)),
-  queue_path  = normalizePath("mpb_queue_v10.rds", mustWork = FALSE), # v9: df9, mpb_queue_v9.rds; v8 (D) waits
+  queue_path  = normalizePath("mpb_queue_pine1.rds", mustWork = FALSE), # v8: df8, mpb_queue_v8.rds; v10: df10, mpb_queue_v10.rds; v9: df9, mpb_queue_v9.rds
   on_error    = "stop" # the pane keeps the error and traceback
 )

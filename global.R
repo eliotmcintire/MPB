@@ -29,6 +29,8 @@ inSim <- SpaDES.project::setupProject(
                      .nCoresNeeded = 30,       # workers per fit, and so DEoptim's population size (NP)
                      .growthCovariates = NA,   # Kevan's data columns added to log growth, e.g. c("cold_tolerance", "smi")
                      .initialPopMethod = "random", # "emulator": the starting population from spreadEmulator's GP search
+                     .pineSource = "provincial", # mpbPine: "SCANFI" uses SCANFI 2005 pine cover instead of the AB/SK inventories
+                     .pineMinAge = 0,          # mpbPine: pine in stands younger than this (SCANFI 2005 age) is no pine; 0: no age map
                      .runSuffix = "",
                      .concurrentFits = 15),    # windows fitted at once (30 workers each); lower it when several runs share the cluster         # appended to the run name, e.g. "_v2" for fits after a module change
   .studyAreaType = .studyAreaType,
@@ -41,6 +43,7 @@ inSim <- SpaDES.project::setupProject(
                     if (!all(is.na(.growthCovariates))) paste0("_cov_", paste(.growthCovariates, collapse = "_")),
                     if (!is.na(.fitSeed)) paste0("_seed", .fitSeed), if (.nCoresNeeded != 30) paste0("_NP", .nCoresNeeded),
                     if (.initialPopMethod != "random") paste0("_", .initialPopMethod),
+                    if (.pineSource != "provincial") paste0("_", .pineSource), if (.pineMinAge > 0) paste0("_age", .pineMinAge),
                     .runSuffix, if (!all(is.na(.windowsToFit))) "_someWindows"), # a subset never overwrites the full run's outputs
   ## every window's cluster may use any of these; clusters' planner places its workers where cores and memory are
   ## free, and its reservations ledger keeps the concurrent fits from overbooking a host
@@ -55,7 +58,7 @@ inSim <- SpaDES.project::setupProject(
            c("LandR_MPB_studyArea@suppliedRasterToMatch" # PR #4; back to @development once merged
            ,"mpbClimateData@development"
              ,"mpbMassAttacksData@master"
-             ,"mpbPine@master"
+             ,"mpbPine@feat/pineMinAge" # PR #6; back to @development once merged
              ,"mpbRedTopSpread@kevanGrid")), # PR #2; back to @development once merged
   packages = c("terra", # "KevanRastello/MPBforecasting",
                "amc (HEAD)",
@@ -89,6 +92,7 @@ inSim <- SpaDES.project::setupProject(
                           growthCovariates = if (.studyAreaType != "kevan") as.character(.growthCovariates) else NA_character_,
                           ## D's windows fly 2006-2011; BioSIM takes ~40 min per covariate per 8 years on D at 5 km
                           growthCovariateYears = if (.studyAreaType == "ecoregions") 2005:2012 else NA_integer_),
+    mpbPine = list(pineSource = .pineSource, pineMinAge = .pineMinAge),
     LandR_MPB_studyArea = list(useKevan = if (.studyAreaType == "ecoregions") FALSE), # NULL: studyAreaLRG
     mpbRedTopSpread =
       list(type = c("fit", "validate"),

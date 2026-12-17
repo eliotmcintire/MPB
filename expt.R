@@ -168,6 +168,7 @@ vB <- function(fitSeed, covariates) {
   d
 }
 dfB <- do.call(rbind, lapply(1:2, function(s) rbind(vB(s, c("cold_tolerance", "smi")), vB(s, NA_character_))))
+dfBscore <- transform(dfB, .validateOnly = TRUE) # 2026-12-17: forecasts and scores (Kevan area, whole B) from the saved B fits
 ## 2026-12-16 "v12" (A, final tests before all 55 windows): B14 (mixWeibull + immigrants + cold_tolerance + smi)
 ## with the fixed covariate scaling (v9's B14 predates it), and the same with no pine in stands under 80 years
 ## (SCANFI 2010 age). The 2008-09 windows are back in (immigration now models BC's beetles). Random start, one seed,
@@ -192,13 +193,14 @@ df5 <- rbind(
   v5D(.immigration = TRUE),                                         # D12: Dv4 + immigrants
   transform(v5D(.immigration = TRUE), .kernel = "mixWeibull")       # D13: D12 + long-distance kernel
 )
-df <- df12k # A, Kevan age; A final tests: df12, mpb_queue_v12.rds; D pine x age: dfPine[c(1, 3), ], mpb_queue_pine2.rds; B: dfB, mpb_queue_B11.rds; pine: dfPine[2, ], mpb_queue_pine1.rds; SCANFI, all pine; the two age rows (dfPine[c(1, 3), ], mpb_queue_pine2.rds) need reproducible >= 3.3.0.9006
+df <- dfBscore # B scores: dfBscore, mpb_queue_B11score.rds; A, Kevan age: df12k, mpb_queue_v12k.rds; A final tests: df12, mpb_queue_v12.rds; D pine x age: dfPine[c(1, 3), ], mpb_queue_pine2.rds; B: dfB, mpb_queue_B11.rds; pine: dfPine[2, ], mpb_queue_pine1.rds; SCANFI, all pine; the two age rows (dfPine[c(1, 3), ], mpb_queue_pine2.rds) need reproducible >= 3.3.0.9006
 
 if (!nzchar(Sys.getenv("TMUX"))) stop("Run expt.R inside tmux")
 SpaDES.project::experimentTmux(
   df          = df,
   global_path = normalizePath("global.R"),
   n_workers   = sum(is.na(df$status)),
-  queue_path  = normalizePath("mpb_queue_v12k.rds", mustWork = FALSE), # v12: df12; pine2: D age; B11: dfB; pine1: SCANFI; v8: df8, mpb_queue_v8.rds; v10: df10, mpb_queue_v10.rds; v9: df9, mpb_queue_v9.rds
+  queue_path  = normalizePath("mpb_queue_B11score.rds", mustWork = FALSE), # v12k: df12k; v12: df12; pine2: D age; B11: dfB; pine1: SCANFI; v8: df8, mpb_queue_v8.rds; v10: df10, mpb_queue_v10.rds; v9: df9, mpb_queue_v9.rds
+  devPackages = "PredictiveEcology/clusters@fix/waitThroughBusyAllocationLock (>= 0.0.102)", # clusters#81; drop once merged
   on_error    = "stop" # the pane keeps the error and traceback
 )

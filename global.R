@@ -32,6 +32,7 @@ inSim <- SpaDES.project::setupProject(
                      .pineSource = "provincial", # mpbPine: "SCANFI" uses SCANFI 2005 pine cover instead of the AB/SK inventories
                      .pineMinAge = 0,          # mpbPine: pine in stands younger than this (SCANFI 2005 age) is no pine; 0: no age map
                      .pineAgeSource = "SCANFI", # Kevan's data: "kevan" takes the age from his data, not SCANFI 2010
+                     .validateOnly = FALSE,    # TRUE: no fitting; validate (forecasts and scores) from the saved fits
                      .runSuffix = "",
                      .concurrentFits = 15),    # windows fitted at once (30 workers each); lower it when several runs share the cluster         # appended to the run name, e.g. "_v2" for fits after a module change
   .studyAreaType = .studyAreaType,
@@ -97,7 +98,7 @@ inSim <- SpaDES.project::setupProject(
     mpbPine = list(pineSource = .pineSource, pineMinAge = .pineMinAge),
     LandR_MPB_studyArea = list(useKevan = if (.studyAreaType == "ecoregions") FALSE), # NULL: studyAreaLRG
     mpbRedTopSpread =
-      list(type = c("fit", "validate"),
+      list(type = if (isTRUE(.validateOnly)) "validate" else c("fit", "validate"),
            useKevan = if (.studyAreaType != "kevan") FALSE, # NULL: fit on Kevan's data (pointsA)
            coarseFactor = if (.studyAreaType == "ecoregions") .res / 250 else 1,
            likelihoodCells = .likelihoodCells,

@@ -90,8 +90,9 @@ inSim <- SpaDES.project::setupProject(
     mpbClimateData = list(usePrerun = FALSE,
                           ## BioSIM covariates where Kevan's data aren't used (useKevan FALSE)
                           growthCovariates = if (.studyAreaType != "kevan") as.character(.growthCovariates) else NA_character_,
-                          ## D's windows fly 2006-2011; BioSIM takes ~40 min per covariate per 8 years on D at 5 km
-                          growthCovariateYears = if (.studyAreaType == "ecoregions") 2005:2012 else NA_integer_),
+                          ## D's windows fly 2006-2011 (B's: A's four windows, 2009-2013); BioSIM takes ~40 min per covariate per 8 years on D at 5 km
+                          growthCovariateYears = if (.studyAreaType == "ecoregions") 2005:2012 else
+                            if (.studyAreaType == "kevanBuffer25") 2009:2014 else NA_integer_),
     mpbPine = list(pineSource = .pineSource, pineMinAge = .pineMinAge),
     LandR_MPB_studyArea = list(useKevan = if (.studyAreaType == "ecoregions") FALSE), # NULL: studyAreaLRG
     mpbRedTopSpread =

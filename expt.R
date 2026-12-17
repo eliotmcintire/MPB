@@ -155,19 +155,32 @@ dfPine <- do.call(rbind, lapply(list(c("provincial", 80), c("SCANFI", 0), c("SCA
   d$.pineMinAge <- as.numeric(x[2])
   d
 }))
+## 2026-12-16 "B" (kevanBuffer25: Kevan's grid plus 25 km per side, on the modules' data): A's v9 models
+## (B13c, B14 = B13c + cold_tolerance + smi from BioSIM) on A's four windows, so A vs B shows the buffer's effect.
+## Random start (v10: as good as seeded or emulator), two seeds, 30 workers per fit, two windows at a time.
+vB <- function(fitSeed, covariates) {
+  d <- transform(v4(.immigration = TRUE), .kernel = "mixWeibull", .studyAreaType = "kevanBuffer25")
+  d$.runSuffix <- "_v11"
+  d$.fitSeed <- fitSeed
+  d$.nCoresNeeded <- 30
+  d$.concurrentFits <- 2
+  d$.growthCovariates <- I(list(covariates))
+  d
+}
+dfB <- do.call(rbind, lapply(1:2, function(s) rbind(vB(s, c("cold_tolerance", "smi")), vB(s, NA_character_))))
 df5 <- rbind(
   v5(.immigration = TRUE),                                          # B12: B6v4 + immigrants
   transform(v5(.immigration = TRUE), .kernel = "mixWeibull"),       # B13: B12 + long-distance kernel
   v5D(.immigration = TRUE),                                         # D12: Dv4 + immigrants
   transform(v5D(.immigration = TRUE), .kernel = "mixWeibull")       # D13: D12 + long-distance kernel
 )
-df <- dfPine[2, ] # SCANFI, all pine; the two age rows (dfPine[c(1, 3), ], mpb_queue_pine2.rds) need reproducible >= 3.3.0.9006
+df <- dfB # B; pine: dfPine[2, ], mpb_queue_pine1.rds; SCANFI, all pine; the two age rows (dfPine[c(1, 3), ], mpb_queue_pine2.rds) need reproducible >= 3.3.0.9006
 
 if (!nzchar(Sys.getenv("TMUX"))) stop("Run expt.R inside tmux")
 SpaDES.project::experimentTmux(
   df          = df,
   global_path = normalizePath("global.R"),
   n_workers   = sum(is.na(df$status)),
-  queue_path  = normalizePath("mpb_queue_pine1.rds", mustWork = FALSE), # v8: df8, mpb_queue_v8.rds; v10: df10, mpb_queue_v10.rds; v9: df9, mpb_queue_v9.rds
+  queue_path  = normalizePath("mpb_queue_B11.rds", mustWork = FALSE), # pine1: SCANFI; v8: df8, mpb_queue_v8.rds; v10: df10, mpb_queue_v10.rds; v9: df9, mpb_queue_v9.rds
   on_error    = "stop" # the pane keeps the error and traceback
 )

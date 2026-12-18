@@ -9,6 +9,7 @@ d <- rbindlist(lapply(fs, function(f) {
   run <- basename(dirname(f))
   if (!"Suppression" %in% names(x)) x[, Suppression := if (startsWith(run, "kevan_")) "pooledShare" else "none"]
   x[, `:=`(run = run,
+           pineRemoval = !grepl("_noDepletion\\.csv$", f),
            studyArea = sub("_.*", "", run),
            version = regmatches(run, regexpr("v[0-9]+", run)),
            seed = as.integer(sub(".*_seed([0-9]+).*", "\\1", run)),
@@ -16,7 +17,7 @@ d <- rbindlist(lapply(fs, function(f) {
            pineAge = fifelse(grepl("age80kevan", run), "Kevan age 80",
                              fifelse(grepl("age80", run), "SCANFI age 80", "all pine")))]
 }), fill = TRUE)
-setcolorder(d, c("studyArea", "version", "covariates", "pineAge", "seed", "Suppression", "area"))
+setcolorder(d, c("studyArea", "version", "covariates", "pineAge", "seed", "pineRemoval", "Suppression", "area"))
 fwrite(d, file.path("outputs", "allForecastScores.csv"))
 
 s <- d[, .(nWindows = .N,
@@ -27,7 +28,7 @@ s <- d[, .(nWindows = .N,
            top1000Pct = round(mean(top1000Pct, na.rm = TRUE), 1),
            medianPredOverObs = signif(median(predTotal / obsTotal), 2),
            nZeroForecasts = sum(predTotal == 0)),
-       by = .(studyArea, version, covariates, pineAge, seed, Suppression, area, ForecastHorizon)]
-setorderv(s, c("studyArea", "version", "covariates", "pineAge", "seed", "area", "Suppression", "ForecastHorizon"))
+       by = .(studyArea, version, covariates, pineAge, seed, pineRemoval, Suppression, area, ForecastHorizon)]
+setorderv(s, c("studyArea", "version", "covariates", "pineAge", "seed", "area", "pineRemoval", "Suppression", "ForecastHorizon"))
 fwrite(s, file.path("outputs", "forecastScoreSummary.csv"))
 print(s, nrows = 1000)

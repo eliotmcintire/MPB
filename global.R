@@ -32,6 +32,7 @@ inSim <- SpaDES.project::setupProject(
                      .pineSource = "provincial", # mpbPine: "SCANFI" uses SCANFI 2005 pine cover instead of the AB/SK inventories
                      .pineMinAge = 0,          # mpbPine: pine in stands younger than this (SCANFI 2005 age) is no pine; 0: no age map
                      .pineAgeSource = "SCANFI", # Kevan's data: "kevan" takes the age from his data, not SCANFI 2010
+                     .forecastHostDepletion = TRUE, # mpbRedTopSpread validate: FALSE forecasts with no pine removed (a test)
                      .validateOnly = FALSE,    # TRUE: no fitting; validate (forecasts and scores) from the saved fits
                      .runSuffix = "",
                      .concurrentFits = 15),    # windows fitted at once (30 workers each); lower it when several runs share the cluster         # appended to the run name, e.g. "_v2" for fits after a module change
@@ -116,6 +117,7 @@ inSim <- SpaDES.project::setupProject(
            initialPopMethod = .initialPopMethod,
            pineMinAge = .pineMinAge, # Kevan's data only; mpbPine's does it elsewhere
            pineAgeSource = .pineAgeSource,
+           forecastHostDepletion = .forecastHostDepletion,
            omitTransitions = if (isTRUE(.omit2008) && .studyAreaType %in% c("kevan", "kevanBuffer25")) "X2008_X2009", # immigration from BC: its cause is outside these grids
            # .useCache = c(".inputObjects", "init", "dispersalFit"),
            # .runName = "MPB",

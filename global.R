@@ -32,6 +32,7 @@ inSim <- SpaDES.project::setupProject(
                      .pineSource = "provincial", # mpbPine: "SCANFI" uses SCANFI 2005 pine cover instead of the AB/SK inventories
                      .pineMinAge = 0,          # mpbPine: pine in stands younger than this (SCANFI 2005 age) is no pine; 0: no age map
                      .pineAgeSource = "SCANFI", # Kevan's data: "kevan" takes the age from his data, not SCANFI 2010
+                     .growthNeighbourhood = 1L, # mpbRedTopSpread: Boone's per-capita rate from the n x n mean (3: a cell and its 8 neighbours)
                      .forecastHostDepletion = TRUE, # mpbRedTopSpread validate: FALSE forecasts with no pine removed (a test)
                      .validateOnly = FALSE,    # TRUE: no fitting; validate (forecasts and scores) from the saved fits
                      .runSuffix = "",
@@ -42,7 +43,7 @@ inSim <- SpaDES.project::setupProject(
                     if (.growth != "Boone2011") paste0("_", .growth), if (!isTRUE(.omit2008)) "_with2008",
                     if (!identical(.hostDepletion, "fixed")) "_hostFit", if (.kernel != "Weibull3") paste0("_", .kernel),
                     if (isTRUE(.fitNBsize)) "_nbSize", if (isTRUE(.stayHome)) "_stayHome",
-                    if (isTRUE(.immigration)) "_immigration",
+                    if (isTRUE(.immigration)) "_immigration", if (.growthNeighbourhood > 1) paste0("_nb", .growthNeighbourhood),
                     if (!all(is.na(.growthCovariates))) paste0("_cov_", paste(.growthCovariates, collapse = "_")),
                     if (!is.na(.fitSeed)) paste0("_seed", .fitSeed), if (.nCoresNeeded != 30) paste0("_NP", .nCoresNeeded),
                     if (.initialPopMethod != "random") paste0("_", .initialPopMethod),
@@ -118,6 +119,7 @@ inSim <- SpaDES.project::setupProject(
            pineMinAge = .pineMinAge, # Kevan's data only; mpbPine's does it elsewhere
            pineAgeSource = .pineAgeSource,
            forecastHostDepletion = .forecastHostDepletion,
+           growthNeighbourhood = as.integer(.growthNeighbourhood),
            omitTransitions = if (isTRUE(.omit2008) && .studyAreaType %in% c("kevan", "kevanBuffer25")) "X2008_X2009", # immigration from BC: its cause is outside these grids
            # .useCache = c(".inputObjects", "init", "dispersalFit"),
            # .runName = "MPB",

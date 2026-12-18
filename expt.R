@@ -190,20 +190,23 @@ v12 <- function(pineMinAge, pineAgeSource = "SCANFI") {
 }
 df12 <- rbind(v12(0), v12(80))
 df12k <- v12(80, "kevan") # 2026-12-16: the same with the age from Kevan's data
+## 2026-12-18: forecasts and scores of the three A v12 fits again, with and without simulated suppression
+## (mpbRedTopSpread suppressionScenarios)
+df12score <- transform(rbind(df12, df12k), .validateOnly = TRUE)
 df5 <- rbind(
   v5(.immigration = TRUE),                                          # B12: B6v4 + immigrants
   transform(v5(.immigration = TRUE), .kernel = "mixWeibull"),       # B13: B12 + long-distance kernel
   v5D(.immigration = TRUE),                                         # D12: Dv4 + immigrants
   transform(v5D(.immigration = TRUE), .kernel = "mixWeibull")       # D13: D12 + long-distance kernel
 )
-df <- dfB13 # B, real buffer: dfB13, mpb_queue_B13.rds; B v11 scores: dfBscore, mpb_queue_B11score.rds; B scores: dfBscore, mpb_queue_B11score.rds; A, Kevan age: df12k, mpb_queue_v12k.rds; A final tests: df12, mpb_queue_v12.rds; D pine x age: dfPine[c(1, 3), ], mpb_queue_pine2.rds; B: dfB, mpb_queue_B11.rds; pine: dfPine[2, ], mpb_queue_pine1.rds; SCANFI, all pine; the two age rows (dfPine[c(1, 3), ], mpb_queue_pine2.rds) need reproducible >= 3.3.0.9006
+df <- dfB13 # A scores, both suppression scenarios: df12score, mpb_queue_v12score.rds; B, real buffer: dfB13, mpb_queue_B13.rds; B v11 scores: dfBscore, mpb_queue_B11score.rds; B scores: dfBscore, mpb_queue_B11score.rds; A, Kevan age: df12k, mpb_queue_v12k.rds; A final tests: df12, mpb_queue_v12.rds; D pine x age: dfPine[c(1, 3), ], mpb_queue_pine2.rds; B: dfB, mpb_queue_B11.rds; pine: dfPine[2, ], mpb_queue_pine1.rds; SCANFI, all pine; the two age rows (dfPine[c(1, 3), ], mpb_queue_pine2.rds) need reproducible >= 3.3.0.9006
 
 if (!nzchar(Sys.getenv("TMUX"))) stop("Run expt.R inside tmux")
 SpaDES.project::experimentTmux(
   df          = df,
   global_path = normalizePath("global.R"),
   n_workers   = sum(is.na(df$status)),
-  queue_path  = normalizePath("mpb_queue_B13.rds", mustWork = FALSE), # B11score: dfBscore; v12k: df12k; v12: df12; pine2: D age; B11: dfB; pine1: SCANFI; v8: df8, mpb_queue_v8.rds; v10: df10, mpb_queue_v10.rds; v9: df9, mpb_queue_v9.rds
+  queue_path  = normalizePath("mpb_queue_B13.rds", mustWork = FALSE), # v12score: df12score; B11score: dfBscore; v12k: df12k; v12: df12; pine2: D age; B11: dfB; pine1: SCANFI; v8: df8, mpb_queue_v8.rds; v10: df10, mpb_queue_v10.rds; v9: df9, mpb_queue_v9.rds
   devPackages = c("PredictiveEcology/clusters@development (>= 0.0.103)", # #81, #82; via the dev library while fits on the stable library run
                   "PredictiveEcology/reproducible@development (>= 3.3.0.9007)"), # #736 merged
   on_error    = "stop" # the pane keeps the error and traceback

@@ -209,21 +209,23 @@ df12w07$.windowsToFit <- I(list(c("X2007_X2008", "X2008_X2009", "X2009_X2010", "
 ## source. In every year but 2009, 0-5% of attacked trees were > 2 km and ~0% > 5 km from the year before's attacks.
 ## The v12 2008-09 fit put the pulse into growth (booneShift 2.8, cold_tolerance at its bound) and a flat long kernel
 ## (CV 29), with ~0 immigrants. Forecasts with no further immigrants (the pulse is a one-off); rescore with TRUE later.
-df14 <- transform(df12w07, .maxDistance = 5000, .forecastImmigration = FALSE, .runSuffix = "_v14")
+## Growth capped at 5x a year (maxGrowthRate; the user's figure, Barry Cooke may have a better one): Boone's curve
+## peaks at ~1.7, but the v12 2008-09 fit had exp(booneShift) 17 x its covariates.
+df14 <- transform(df12w07, .maxDistance = 5000, .maxGrowthRate = 5, .forecastImmigration = FALSE, .runSuffix = "_v14")
 df5 <- rbind(
   v5(.immigration = TRUE),                                          # B12: B6v4 + immigrants
   transform(v5(.immigration = TRUE), .kernel = "mixWeibull"),       # B13: B12 + long-distance kernel
   v5D(.immigration = TRUE),                                         # D12: Dv4 + immigrants
   transform(v5D(.immigration = TRUE), .kernel = "mixWeibull")       # D13: D12 + long-distance kernel
 )
-df <- df14 # A, 5 km reach, immigration carries the pulse: df14, mpb_queue_v14.rds; A plus the 2007-08 window: df12w07, mpb_queue_v12w07.rds; A benchmark rows: df12saly, mpb_queue_v12saly.rds; A, Boone with 3 x 3 neighbourhood: df13nb, mpb_queue_v13nb.rds; A, no pine removed: df12noDepl, mpb_queue_v12noDepl.rds; A scores, both suppression scenarios: df12score, mpb_queue_v12score.rds; B, real buffer: dfB13, mpb_queue_B13.rds; B v11 scores: dfBscore, mpb_queue_B11score.rds; B scores: dfBscore, mpb_queue_B11score.rds; A, Kevan age: df12k, mpb_queue_v12k.rds; A final tests: df12, mpb_queue_v12.rds; D pine x age: dfPine[c(1, 3), ], mpb_queue_pine2.rds; B: dfB, mpb_queue_B11.rds; pine: dfPine[2, ], mpb_queue_pine1.rds; SCANFI, all pine; the two age rows (dfPine[c(1, 3), ], mpb_queue_pine2.rds) need reproducible >= 3.3.0.9006
+df <- df14 # A, 5 km reach, growth <= 5x, immigration carries the pulse: df14, mpb_queue_v14cap.rds; A plus the 2007-08 window: df12w07, mpb_queue_v12w07.rds; A benchmark rows: df12saly, mpb_queue_v12saly.rds; A, Boone with 3 x 3 neighbourhood: df13nb, mpb_queue_v13nb.rds; A, no pine removed: df12noDepl, mpb_queue_v12noDepl.rds; A scores, both suppression scenarios: df12score, mpb_queue_v12score.rds; B, real buffer: dfB13, mpb_queue_B13.rds; B v11 scores: dfBscore, mpb_queue_B11score.rds; B scores: dfBscore, mpb_queue_B11score.rds; A, Kevan age: df12k, mpb_queue_v12k.rds; A final tests: df12, mpb_queue_v12.rds; D pine x age: dfPine[c(1, 3), ], mpb_queue_pine2.rds; B: dfB, mpb_queue_B11.rds; pine: dfPine[2, ], mpb_queue_pine1.rds; SCANFI, all pine; the two age rows (dfPine[c(1, 3), ], mpb_queue_pine2.rds) need reproducible >= 3.3.0.9006
 
 if (!nzchar(Sys.getenv("TMUX"))) stop("Run expt.R inside tmux")
 SpaDES.project::experimentTmux(
   df          = df,
   global_path = normalizePath("global.R"),
   n_workers   = sum(is.na(df$status)),
-  queue_path  = normalizePath("mpb_queue_v14.rds", mustWork = FALSE), # v12w07: df12w07; v12saly: df12saly; v13nb: df13nb; v12noDepl: df12noDepl; B13: dfB13; v12score: df12score; B11score: dfBscore; v12k: df12k; v12: df12; pine2: D age; B11: dfB; pine1: SCANFI; v8: df8, mpb_queue_v8.rds; v10: df10, mpb_queue_v10.rds; v9: df9, mpb_queue_v9.rds
+  queue_path  = normalizePath("mpb_queue_v14cap.rds", mustWork = FALSE), # v12w07: df12w07; v12saly: df12saly; v13nb: df13nb; v12noDepl: df12noDepl; B13: dfB13; v12score: df12score; B11score: dfBscore; v12k: df12k; v12: df12; pine2: D age; B11: dfB; pine1: SCANFI; v8: df8, mpb_queue_v8.rds; v10: df10, mpb_queue_v10.rds; v9: df9, mpb_queue_v9.rds
   devPackages = c("PredictiveEcology/clusters@development (>= 0.0.103)", # #81, #82; via the dev library while fits on the stable library run
                   "PredictiveEcology/reproducible@development (>= 3.3.0.9007)"), # #736 merged
   on_error    = "stop" # the pane keeps the error and traceback

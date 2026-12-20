@@ -13,6 +13,7 @@ d <- rbindlist(lapply(fs, function(f) {
            pineRemoval = !grepl("_noDepletion", basename(f)),
            forecastImmigrants = !grepl("_noImmigration", basename(f)),
            reachKm = if (grepl("_reach", run)) as.numeric(sub(".*_reach([0-9.]+)km.*", "\\1", run)) else 100,
+           maxGrowthRate = if (grepl("_maxR", run)) as.numeric(sub(".*_maxR([0-9.]+).*", "\\1", run)) else Inf,
            studyArea = sub("_.*", "", run),
            version = regmatches(run, regexpr("v[0-9]+", run)),
            seed = as.integer(sub(".*_seed([0-9]+).*", "\\1", run)),
@@ -20,7 +21,7 @@ d <- rbindlist(lapply(fs, function(f) {
            pineAge = fifelse(grepl("age80kevan", run), "Kevan age 80",
                              fifelse(grepl("age80", run), "SCANFI age 80", "all pine")))]
 }), fill = TRUE)
-setcolorder(d, c("studyArea", "version", "covariates", "pineAge", "seed", "reachKm", "pineRemoval", "forecastImmigrants", "Forecaster", "Suppression", "area"))
+setcolorder(d, c("studyArea", "version", "covariates", "pineAge", "seed", "reachKm", "maxGrowthRate", "pineRemoval", "forecastImmigrants", "Forecaster", "Suppression", "area"))
 fwrite(d, file.path("outputs", "allForecastScores.csv"))
 
 s <- d[, .(nWindows = .N,
@@ -31,7 +32,7 @@ s <- d[, .(nWindows = .N,
            top1000Pct = round(mean(top1000Pct, na.rm = TRUE), 1),
            medianPredOverObs = signif(median(predTotal / obsTotal), 2),
            nZeroForecasts = sum(predTotal == 0)),
-       by = .(studyArea, version, covariates, pineAge, seed, reachKm, pineRemoval, forecastImmigrants, Forecaster, Suppression, area, ForecastHorizon)]
-setorderv(s, c("studyArea", "version", "covariates", "pineAge", "seed", "reachKm", "area", "pineRemoval", "forecastImmigrants", "Forecaster", "Suppression", "ForecastHorizon"))
+       by = .(studyArea, version, covariates, pineAge, seed, reachKm, maxGrowthRate, pineRemoval, forecastImmigrants, Forecaster, Suppression, area, ForecastHorizon)]
+setorderv(s, c("studyArea", "version", "covariates", "pineAge", "seed", "reachKm", "maxGrowthRate", "area", "pineRemoval", "forecastImmigrants", "Forecaster", "Suppression", "ForecastHorizon"))
 fwrite(s, file.path("outputs", "forecastScoreSummary.csv"))
 print(s, nrows = 1000)

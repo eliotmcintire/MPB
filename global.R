@@ -34,6 +34,8 @@ inSim <- SpaDES.project::setupProject(
                      .pineAgeSource = "SCANFI", # Kevan's data: "kevan" takes the age from his data, not SCANFI 2010
                      .growthNeighbourhood = 1L, # mpbRedTopSpread: Boone's per-capita rate from the n x n mean (3: a cell and its 8 neighbours)
                      .forecastHostDepletion = TRUE, # mpbRedTopSpread validate: FALSE forecasts with no pine removed (a test)
+                     .forecastImmigration = TRUE, # mpbRedTopSpread validate: FALSE forecasts with no immigrants ("no further immigration")
+                     .maxDistance = 1e5,       # mpbRedTopSpread: the kernel's reach (m); arrivals from further away are immigration
                      .validateOnly = FALSE,    # TRUE: no fitting; validate (forecasts and scores) from the saved fits
                      .runSuffix = "",
                      .concurrentFits = 15),    # windows fitted at once (30 workers each); lower it when several runs share the cluster         # appended to the run name, e.g. "_v2" for fits after a module change
@@ -42,6 +44,7 @@ inSim <- SpaDES.project::setupProject(
   .runName = paste0(.studyAreaType, "_", .res, if (.likelihoodCells != "attacked") paste0("_", .likelihoodCells),
                     if (.growth != "Boone2011") paste0("_", .growth), if (!isTRUE(.omit2008)) "_with2008",
                     if (!identical(.hostDepletion, "fixed")) "_hostFit", if (.kernel != "Weibull3") paste0("_", .kernel),
+                    if (.maxDistance != 1e5) paste0("_reach", .maxDistance / 1000, "km"),
                     if (isTRUE(.fitNBsize)) "_nbSize", if (isTRUE(.stayHome)) "_stayHome",
                     if (isTRUE(.immigration)) "_immigration", if (.growthNeighbourhood > 1) paste0("_nb", .growthNeighbourhood),
                     if (!all(is.na(.growthCovariates))) paste0("_cov_", paste(.growthCovariates, collapse = "_")),
@@ -119,6 +122,8 @@ inSim <- SpaDES.project::setupProject(
            pineMinAge = .pineMinAge, # Kevan's data only; mpbPine's does it elsewhere
            pineAgeSource = .pineAgeSource,
            forecastHostDepletion = .forecastHostDepletion,
+           forecastImmigration = .forecastImmigration,
+           maxDistance = .maxDistance,
            growthNeighbourhood = as.integer(.growthNeighbourhood),
            omitTransitions = if (isTRUE(.omit2008) && .studyAreaType %in% c("kevan", "kevanBuffer25")) "X2008_X2009", # immigration from BC: its cause is outside these grids
            # .useCache = c(".inputObjects", "init", "dispersalFit"),

@@ -224,20 +224,27 @@ df14yr <- transform(df14, .runSuffix = "_v14yr")
 df15 <- transform(df14yr, .fitBooneShift = FALSE, .booneClimateInput = "mortality", .conserveDispersers = TRUE,
                   .maxGrowthRate = Inf, .runSuffix = "_v15")
 df15$.growthCovariates <- I(list(NA_character_))
+## v15 stopped 2026-12-20 ~22:00: uncalibrated Boone cannot grow faster than 0.44-1.27x with s = 1 - survival (1.72x at
+## best), but Kevan's area grew 1.4-3.5x a year from local sources (0-5% of attacks > 2 km away, but 2009) in most
+## years, with no relation to winter survival (2012: 3.5x after 13% survival). Boone's height in mpbutils is a
+## placeholder ("somewhat arbitrary"); so:
+## "v16" (A): Boone's shape with its height fitted (the shift), no climate term (s = 0), growth capped at 5x (the
+## highest observed is 3.5x), the conserving kernel, no covariates, immigration fitted jointly.
+df16 <- transform(df15, .fitBooneShift = TRUE, .booneClimateInput = "none", .maxGrowthRate = 5, .runSuffix = "_v16")
 df5 <- rbind(
   v5(.immigration = TRUE),                                          # B12: B6v4 + immigrants
   transform(v5(.immigration = TRUE), .kernel = "mixWeibull"),       # B13: B12 + long-distance kernel
   v5D(.immigration = TRUE),                                         # D12: Dv4 + immigrants
   transform(v5D(.immigration = TRUE), .kernel = "mixWeibull")       # D13: D12 + long-distance kernel
 )
-df <- df15 # A, uncalibrated Boone, conserving kernel: df15, mpb_queue_v15.rds; A, v14 after the year alignment: df14yr, mpb_queue_v14yr.rds; A, 5 km reach, growth <= 5x, immigration carries the pulse: df14, mpb_queue_v14cap.rds; A plus the 2007-08 window: df12w07, mpb_queue_v12w07.rds; A benchmark rows: df12saly, mpb_queue_v12saly.rds; A, Boone with 3 x 3 neighbourhood: df13nb, mpb_queue_v13nb.rds; A, no pine removed: df12noDepl, mpb_queue_v12noDepl.rds; A scores, both suppression scenarios: df12score, mpb_queue_v12score.rds; B, real buffer: dfB13, mpb_queue_B13.rds; B v11 scores: dfBscore, mpb_queue_B11score.rds; B scores: dfBscore, mpb_queue_B11score.rds; A, Kevan age: df12k, mpb_queue_v12k.rds; A final tests: df12, mpb_queue_v12.rds; D pine x age: dfPine[c(1, 3), ], mpb_queue_pine2.rds; B: dfB, mpb_queue_B11.rds; pine: dfPine[2, ], mpb_queue_pine1.rds; SCANFI, all pine; the two age rows (dfPine[c(1, 3), ], mpb_queue_pine2.rds) need reproducible >= 3.3.0.9006
+df <- df16 # A, Boone height fitted, no climate, cap 5x, conserving kernel: df16, mpb_queue_v16.rds; A, uncalibrated Boone, conserving kernel: df15, mpb_queue_v15.rds; A, v14 after the year alignment: df14yr, mpb_queue_v14yr.rds; A, 5 km reach, growth <= 5x, immigration carries the pulse: df14, mpb_queue_v14cap.rds; A plus the 2007-08 window: df12w07, mpb_queue_v12w07.rds; A benchmark rows: df12saly, mpb_queue_v12saly.rds; A, Boone with 3 x 3 neighbourhood: df13nb, mpb_queue_v13nb.rds; A, no pine removed: df12noDepl, mpb_queue_v12noDepl.rds; A scores, both suppression scenarios: df12score, mpb_queue_v12score.rds; B, real buffer: dfB13, mpb_queue_B13.rds; B v11 scores: dfBscore, mpb_queue_B11score.rds; B scores: dfBscore, mpb_queue_B11score.rds; A, Kevan age: df12k, mpb_queue_v12k.rds; A final tests: df12, mpb_queue_v12.rds; D pine x age: dfPine[c(1, 3), ], mpb_queue_pine2.rds; B: dfB, mpb_queue_B11.rds; pine: dfPine[2, ], mpb_queue_pine1.rds; SCANFI, all pine; the two age rows (dfPine[c(1, 3), ], mpb_queue_pine2.rds) need reproducible >= 3.3.0.9006
 
 if (!nzchar(Sys.getenv("TMUX"))) stop("Run expt.R inside tmux")
 SpaDES.project::experimentTmux(
   df          = df,
   global_path = normalizePath("global.R"),
   n_workers   = sum(is.na(df$status)),
-  queue_path  = normalizePath("mpb_queue_v15.rds", mustWork = FALSE), # v14yr: df14yr; v14cap: df14; v12w07: df12w07; v12saly: df12saly; v13nb: df13nb; v12noDepl: df12noDepl; B13: dfB13; v12score: df12score; B11score: dfBscore; v12k: df12k; v12: df12; pine2: D age; B11: dfB; pine1: SCANFI; v8: df8, mpb_queue_v8.rds; v10: df10, mpb_queue_v10.rds; v9: df9, mpb_queue_v9.rds
+  queue_path  = normalizePath("mpb_queue_v16.rds", mustWork = FALSE), # v15: df15; v14yr: df14yr; v14cap: df14; v12w07: df12w07; v12saly: df12saly; v13nb: df13nb; v12noDepl: df12noDepl; B13: dfB13; v12score: df12score; B11score: dfBscore; v12k: df12k; v12: df12; pine2: D age; B11: dfB; pine1: SCANFI; v8: df8, mpb_queue_v8.rds; v10: df10, mpb_queue_v10.rds; v9: df9, mpb_queue_v9.rds
   devPackages = c("PredictiveEcology/clusters@development (>= 0.0.103)", # #81, #82; via the dev library while fits on the stable library run
                   "PredictiveEcology/mpbutils@development (>= 0.1.3.9006)", # mpbutils#7 (conserveDispersers)
                   "PredictiveEcology/reproducible@development (>= 3.3.0.9007)"), # #736 merged

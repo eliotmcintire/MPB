@@ -38,8 +38,8 @@ inSim <- SpaDES.project::setupProject(
                      .maxGrowthRate = Inf,     # mpbRedTopSpread: the most a cell's beetles multiply in a year (fit and forecast); Inf: no cap
                      .maxDistance = 1e5,       # mpbRedTopSpread: the kernel's reach (m); arrivals from further away are immigration
                      .fitBooneShift = TRUE,    # mpbRedTopSpread Boone2011fit: FALSE fixes the growth shift at 0 (density scale only)
-                     .booneClimateInput = "survival", # mpbRedTopSpread: Boone's s is winter survival; "mortality": 1 - survival
-                     .conserveDispersers = FALSE, # mpbRedTopSpread: TRUE makes each source's dispersers sum to 1 over the reach
+                     .booneClimateInput = "mortality", # mpbRedTopSpread: Boone's s is 1 - winter survival; "survival": the fits before 2026-12-20
+                     .conserveDispersers = TRUE, # mpbRedTopSpread: each source's dispersers sum to 1 over the reach; FALSE: the fits before 2026-12-20
                      .validateOnly = FALSE,    # TRUE: no fitting; validate (forecasts and scores) from the saved fits
                      .runSuffix = "",
                      .concurrentFits = 15),    # windows fitted at once (30 workers each); lower it when several runs share the cluster         # appended to the run name, e.g. "_v2" for fits after a module change

@@ -37,6 +37,9 @@ inSim <- SpaDES.project::setupProject(
                      .forecastImmigration = TRUE, # mpbRedTopSpread validate: FALSE forecasts with no immigrants ("no further immigration")
                      .maxGrowthRate = Inf,     # mpbRedTopSpread: the most a cell's beetles multiply in a year (fit and forecast); Inf: no cap
                      .maxDistance = 1e5,       # mpbRedTopSpread: the kernel's reach (m); arrivals from further away are immigration
+                     .fitBooneShift = TRUE,    # mpbRedTopSpread Boone2011fit: FALSE fixes the growth shift at 0 (density scale only)
+                     .booneClimateInput = "survival", # mpbRedTopSpread: Boone's s is winter survival; "mortality": 1 - survival
+                     .conserveDispersers = FALSE, # mpbRedTopSpread: TRUE makes each source's dispersers sum to 1 over the reach
                      .validateOnly = FALSE,    # TRUE: no fitting; validate (forecasts and scores) from the saved fits
                      .runSuffix = "",
                      .concurrentFits = 15),    # windows fitted at once (30 workers each); lower it when several runs share the cluster         # appended to the run name, e.g. "_v2" for fits after a module change
@@ -47,6 +50,8 @@ inSim <- SpaDES.project::setupProject(
                     if (!identical(.hostDepletion, "fixed")) "_hostFit", if (.kernel != "Weibull3") paste0("_", .kernel),
                     if (.maxDistance != 1e5) paste0("_reach", .maxDistance / 1000, "km"),
                     if (is.finite(.maxGrowthRate)) paste0("_maxR", .maxGrowthRate),
+                    if (isTRUE(.conserveDispersers)) "_conserve", if (isFALSE(.fitBooneShift)) "_noShift",
+                    if (.booneClimateInput != "survival") paste0("_boone", .booneClimateInput),
                     if (isTRUE(.fitNBsize)) "_nbSize", if (isTRUE(.stayHome)) "_stayHome",
                     if (isTRUE(.immigration)) "_immigration", if (.growthNeighbourhood > 1) paste0("_nb", .growthNeighbourhood),
                     if (!all(is.na(.growthCovariates))) paste0("_cov_", paste(.growthCovariates, collapse = "_")),
@@ -127,6 +132,9 @@ inSim <- SpaDES.project::setupProject(
            forecastImmigration = .forecastImmigration,
            maxDistance = .maxDistance,
            maxGrowthRate = .maxGrowthRate,
+           fitBooneShift = .fitBooneShift,
+           booneClimateInput = .booneClimateInput,
+           conserveDispersers = .conserveDispersers,
            growthNeighbourhood = as.integer(.growthNeighbourhood),
            omitTransitions = if (isTRUE(.omit2008) && .studyAreaType %in% c("kevan", "kevanBuffer25")) "X2008_X2009", # immigration from BC: its cause is outside these grids
            # .useCache = c(".inputObjects", "init", "dispersalFit"),

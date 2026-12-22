@@ -43,7 +43,7 @@ inSim <- SpaDES.project::setupProject(
                      .booneClimateInput = "mortality", # mpbRedTopSpread: Boone's s is 1 - winter survival; "survival": the fits before 2026-12-20
                      .conserveDispersers = TRUE, # mpbRedTopSpread: each source's dispersers sum to 1 over the reach; FALSE: the fits before 2026-12-20
                      .validateOnly = FALSE,    # TRUE: no fitting; validate (forecasts and scores) from the saved fits
-                     .suppressionScenarios = NA, # mpbRedTopSpread validate: control scenarios; NA: the module default. e.g. c("noControl", "actualShare"), the counterfactual
+                     .suppressionScenarios = c("none", "treatLargest", "treatShare"), # mpbRedTopSpread validate: control scenarios (the module default); c("noControl", "actualShare"): the counterfactual
                      .runSuffix = "",
                      .concurrentFits = 15),    # windows fitted at once (30 workers each); lower it when several runs share the cluster         # appended to the run name, e.g. "_v2" for fits after a module change
   .studyAreaType = .studyAreaType,
@@ -120,7 +120,7 @@ inSim <- SpaDES.project::setupProject(
            likelihoodCells = .likelihoodCells,
            dataset = .growth,
            windowsToFit = .windowsToFit,
-           suppressionScenarios = if (!all(is.na(.suppressionScenarios))) .suppressionScenarios,
+           suppressionScenarios = .suppressionScenarios,
            hostDepletion = .hostDepletion,
            dispersalKernel = .kernel,
            fitNBsize = .fitNBsize,

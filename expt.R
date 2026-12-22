@@ -253,7 +253,7 @@ SpaDES.project::experimentTmux(
   n_workers   = sum(is.na(df$status)),
   queue_path  = normalizePath("mpb_queue_v17noDepl.rds", mustWork = FALSE), # v17: df17; v16imm: df16imm; v16: df16; v15: df15; v14yr: df14yr; v14cap: df14; v12w07: df12w07; v12saly: df12saly; v13nb: df13nb; v12noDepl: df12noDepl; B13: dfB13; v12score: df12score; B11score: dfBscore; v12k: df12k; v12: df12; pine2: D age; B11: dfB; pine1: SCANFI; v8: df8, mpb_queue_v8.rds; v10: df10, mpb_queue_v10.rds; v9: df9, mpb_queue_v9.rds
   devPackages = c("PredictiveEcology/clusters@development (>= 0.0.103)", # #81, #82; via the dev library while fits on the stable library run
-                  "PredictiveEcology/mpbutils@feat/boone-crowding (>= 0.1.3.9008)", # mpbutils#9 (crowding); back to @development after merge
+                  "PredictiveEcology/mpbutils@development (>= 0.1.3.9008)", # mpbutils#9 (crowding)
                   "PredictiveEcology/reproducible@development (>= 3.3.0.9007)"), # #736 merged
   on_error    = "stop" # the pane keeps the error and traceback
 )

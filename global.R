@@ -37,6 +37,7 @@ inSim <- SpaDES.project::setupProject(
                      .forecastImmigration = TRUE, # mpbRedTopSpread validate: FALSE forecasts with no immigrants ("no further immigration")
                      .maxGrowthRate = Inf,     # mpbRedTopSpread: the most a cell's beetles multiply in a year (fit and forecast); Inf: no cap
                      .maxDistance = 1e5,       # mpbRedTopSpread: the kernel's reach (m); arrivals from further away are immigration
+                     .fitBooneCrowding = FALSE, # mpbRedTopSpread Boone2011fit: TRUE fits the crowding coefficient (Boone's 0.03)
                      .fitBooneShift = TRUE,    # mpbRedTopSpread Boone2011fit: FALSE fixes the growth shift at 0 (density scale only)
                      .booneClimateInput = "mortality", # mpbRedTopSpread: Boone's s is 1 - winter survival; "survival": the fits before 2026-12-20
                      .conserveDispersers = TRUE, # mpbRedTopSpread: each source's dispersers sum to 1 over the reach; FALSE: the fits before 2026-12-20
@@ -51,6 +52,7 @@ inSim <- SpaDES.project::setupProject(
                     if (.maxDistance != 1e5) paste0("_reach", .maxDistance / 1000, "km"),
                     if (is.finite(.maxGrowthRate)) paste0("_maxR", .maxGrowthRate),
                     if (isTRUE(.conserveDispersers)) "_conserve", if (isFALSE(.fitBooneShift)) "_noShift",
+                    if (isTRUE(.fitBooneCrowding)) "_crowdFit",
                     if (.booneClimateInput != "survival") paste0("_boone", .booneClimateInput),
                     if (isTRUE(.fitNBsize)) "_nbSize", if (isTRUE(.stayHome)) "_stayHome",
                     if (isTRUE(.immigration)) "_immigration", if (.growthNeighbourhood > 1) paste0("_nb", .growthNeighbourhood),
@@ -133,6 +135,7 @@ inSim <- SpaDES.project::setupProject(
            maxDistance = .maxDistance,
            maxGrowthRate = .maxGrowthRate,
            fitBooneShift = .fitBooneShift,
+           fitBooneCrowding = .fitBooneCrowding,
            booneClimateInput = .booneClimateInput,
            conserveDispersers = .conserveDispersers,
            growthNeighbourhood = as.integer(.growthNeighbourhood),

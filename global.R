@@ -19,7 +19,7 @@ inSim <- SpaDES.project::setupProject(
                      .growth = "Boone2011",    # mpbRedTopSpread dataset: "Ricker" fits the growth curve with the kernel; "Boone2011fit" calibrates Boone's
                      .windowsToFit = NA,       # e.g. c("X2009_X2010", "X2016_X2017"); NA: all
                      .omit2008 = TRUE,         # FALSE: also fit the windows spanning 2008-2009 (B2: the effect of the BC immigration)
-                     .hostDepletion = "fixed", # mpbRedTopSpread: "fit" fits the host per ha with the kernel
+                     .hostDepletion = "stems", # mpbRedTopSpread: host = pine stems per ha (stemsPerHaAvg); "fixed" the old run calibration (forecasts only); "fit" fits it
                      .kernel = "Weibull3",     # mpbRedTopSpread dispersalKernel: also "twodt", "GeneralizedGamma"
                      .fitNBsize = FALSE,       # TRUE: fit the negative binomial size (fixed 0.2 otherwise)
                      .stayHome = FALSE,        # TRUE: fit the share of dispersers that stay in their cell
@@ -48,7 +48,7 @@ inSim <- SpaDES.project::setupProject(
   .res = .res,
   .runName = paste0(.studyAreaType, "_", .res, if (.likelihoodCells != "attacked") paste0("_", .likelihoodCells),
                     if (.growth != "Boone2011") paste0("_", .growth), if (!isTRUE(.omit2008)) "_with2008",
-                    if (!identical(.hostDepletion, "fixed")) "_hostFit", if (.kernel != "Weibull3") paste0("_", .kernel),
+                    if (identical(.hostDepletion, "fit")) "_hostFit", if (.kernel != "Weibull3") paste0("_", .kernel),
                     if (.maxDistance != 1e5) paste0("_reach", .maxDistance / 1000, "km"),
                     if (is.finite(.maxGrowthRate)) paste0("_maxR", .maxGrowthRate),
                     if (isTRUE(.conserveDispersers)) "_conserve", if (isFALSE(.fitBooneShift)) "_noShift",

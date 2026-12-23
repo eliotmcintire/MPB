@@ -35,6 +35,7 @@ inSim <- SpaDES.project::setupProject(
                      .growthNeighbourhood = 1L, # mpbRedTopSpread: Boone's per-capita rate from the n x n mean (3: a cell and its 8 neighbours)
                      .forecastHostDepletion = TRUE, # mpbRedTopSpread validate: FALSE forecasts with no pine removed (a test)
                      .forecastImmigration = TRUE, # mpbRedTopSpread validate: FALSE forecasts with no immigrants ("no further immigration")
+                     .forecastRounding = FALSE, # mpbRedTopSpread validate: TRUE rounds each forecast year and drops cells <= 1.4 trees (before 2026-12-23)
                      .maxGrowthRate = Inf,     # mpbRedTopSpread: the most a cell's beetles multiply in a year (fit and forecast); Inf: no cap
                      .maxDistance = 1e5,       # mpbRedTopSpread: the kernel's reach (m); arrivals from further away are immigration
                      .fitBooneCrowding = FALSE, # mpbRedTopSpread Boone2011fit: TRUE fits the crowding coefficient (Boone's 0.03)
@@ -135,6 +136,7 @@ inSim <- SpaDES.project::setupProject(
            pineAgeSource = .pineAgeSource,
            forecastHostDepletion = .forecastHostDepletion,
            forecastImmigration = .forecastImmigration,
+           forecastRounding = .forecastRounding,
            maxDistance = .maxDistance,
            maxGrowthRate = .maxGrowthRate,
            fitBooneShift = .fitBooneShift,

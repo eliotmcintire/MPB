@@ -28,6 +28,9 @@ inSim <- SpaDES.project::setupProject(
                      .fitSeed = NA,            # random seed per fit; NA: not set
                      .nCoresNeeded = 30,       # workers per fit, and so DEoptim's population size (NP)
                      .growthCovariates = NA,   # Kevan's data columns added to log growth, e.g. c("cold_tolerance", "smi")
+                     .surveyPolygons = "abundance", # mpbMassAttacksData: "drop" leaves out the survey's polygon estimates (points only)
+                     .maxTreesPerPoint = Inf,  # mpbMassAttacksData: cap on a survey point's trees; Inf: none
+                     .surveyDetection = "none", # mpbRedTopSpread, off Kevan's data: "kevanYear" scales each survey year to Kevan's counts
                      .initialPopMethod = "random", # "emulator": the starting population from spreadEmulator's GP search
                      .pineSource = "provincial", # mpbPine: "SCANFI" uses SCANFI 2005 pine cover instead of the AB/SK inventories
                      .pineMinAge = 0,          # mpbPine: pine in stands younger than this (SCANFI 2005 age) is no pine; 0: no age map
@@ -64,6 +67,8 @@ inSim <- SpaDES.project::setupProject(
                     if (isTRUE(.fitNBsize)) "_nbSize", if (isTRUE(.stayHome)) "_stayHome",
                     if (isTRUE(.immigration)) "_immigration", if (.growthNeighbourhood > 1) paste0("_nb", .growthNeighbourhood),
                     if (!all(is.na(.growthCovariates))) paste0("_cov_", paste(.growthCovariates, collapse = "_")),
+                    if (.surveyPolygons != "abundance") "_noPolys", if (is.finite(.maxTreesPerPoint)) paste0("_ptCap", .maxTreesPerPoint),
+                    if (.surveyDetection != "none") paste0("_det", .surveyDetection),
                     if (!is.na(.fitSeed)) paste0("_seed", .fitSeed), if (.nCoresNeeded != 30) paste0("_NP", .nCoresNeeded),
                     if (.initialPopMethod != "random") paste0("_", .initialPopMethod),
                     if (.pineSource != "provincial") paste0("_", .pineSource), if (.pineMinAge > 0) paste0("_age", .pineMinAge, if (.pineAgeSource != "SCANFI") .pineAgeSource),
@@ -80,7 +85,7 @@ inSim <- SpaDES.project::setupProject(
     paste0("achubaty/",
            c("LandR_MPB_studyArea@development"
            ,"mpbClimateData@development"
-             ,"mpbMassAttacksData@master"
+             ,"mpbMassAttacksData@feat/surveyCleaning" # PR #3; back to @master once merged
              ,"mpbPine@feat/pineMinAge" # PR #6; back to @development once merged
              ,"mpbRedTopSpread@kevanGrid")), # PR #2; back to @development once merged
   packages = c("terra", # "KevanRastello/MPBforecasting",
@@ -117,6 +122,7 @@ inSim <- SpaDES.project::setupProject(
                           growthCovariateYears = if (.studyAreaType == "ecoregions") 2005:2012 else
                             if (.studyAreaType == "kevanBuffer25") 2009:2014 else NA_integer_),
     mpbPine = list(pineSource = .pineSource, pineMinAge = .pineMinAge),
+    mpbMassAttacksData = list(surveyPolygons = .surveyPolygons, maxTreesPerPoint = .maxTreesPerPoint),
     LandR_MPB_studyArea = list(useKevan = if (.studyAreaType == "ecoregions") FALSE), # NULL: studyAreaLRG
     mpbRedTopSpread =
       list(type = if (isTRUE(.validateOnly)) "validate" else c("fit", "validate"),
@@ -135,6 +141,7 @@ inSim <- SpaDES.project::setupProject(
            fitSeed = as.integer(.fitSeed),
            nCoresNeeded = as.integer(.nCoresNeeded),
            growthCovariates = as.character(.growthCovariates),
+           surveyDetection = .surveyDetection,
            initialPopMethod = .initialPopMethod,
            pineMinAge = .pineMinAge, # Kevan's data only; mpbPine's does it elsewhere
            pineAgeSource = .pineAgeSource,

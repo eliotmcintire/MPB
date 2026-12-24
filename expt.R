@@ -304,7 +304,7 @@ df27cov$.growthCovariates <- I(list(c("cold_tolerance", "smi")))
 ## 2026-12-24: B with a cleaner survey: (1) points only (polygon estimates left out) and each point capped at 100 trees
 ## (other years' largest point is under 90; the 2012 survey's reach 2,601); (2) the same, each survey year scaled
 ## to Kevan's ground counts by the survey's share of his trees that year (surveyDetection "kevanYear")
-df28pts <- transform(df26B, .surveyPolygons = "drop", .maxTreesPerPoint = 100, .runSuffix = "_v28")
+df28pts <- transform(df26B, .surveyPolygons = "drop", .maxTreesPerPoint = 100, .surveyDetection = "none", .runSuffix = "_v28")
 df28det <- transform(df28pts, .surveyDetection = "kevanYear")
 df28pts$.windowsToFit <- df28det$.windowsToFit <- win13
 df28 <- rbind(df28pts, df28det)

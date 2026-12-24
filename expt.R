@@ -276,6 +276,17 @@ df23ricker <- transform(df22ctl, .validateOnly = FALSE, .growth = "Ricker", .fit
 df23ricker$.windowsToFit <- I(list(unlist(lapply(2007:2012, function(s) sprintf("X%d_X%d", s, (s + 1):2013)))))
 ## step 6: forecast years 2+ grow each cell's negative binomial count, not its expected attacks (Allee + Jensen)
 df24grow <- transform(df22ctl, .forecastExpectedGrowth = TRUE)
+## kernel tests (after step 6), selection set = windows ending <= 2013 as in step 5:
+## E1 the v19 fits forecast with immigration on (outputs without _noImmigration); E2 refit with no immigration term,
+## so the kernel must carry the far new attacks; E3 refit with a 20 km reach (the long part averaged ~20 km but was
+## held inside 5 km)
+win13 <- I(list(unlist(lapply(2007:2012, function(s) sprintf("X%d_X%d", s, (s + 1):2013)))))
+df25e1 <- transform(df24grow, .forecastImmigration = TRUE)
+df25e2 <- transform(df24grow, .validateOnly = FALSE, .immigration = FALSE, .runSuffix = "_v25")
+df25e3 <- transform(df24grow, .validateOnly = FALSE, .maxDistance = 2e4, .runSuffix = "_v25")
+df25e1$.windowsToFit <- df25e2$.windowsToFit <- df25e3$.windowsToFit <- win13
+df25e2$.concurrentFits <- df25e3$.concurrentFits <- 10 # 300 workers each, the two at once
+df25 <- rbind(df25e1, df25e2, df25e3)
 ## 2026-12-22: counterfactual from the 2009-10 fit to 2020: no control at all vs each year's actual controlled share
 df18cf <- df18share
 df18cf$.windowsToFit <- I(list("X2009_X2010"))

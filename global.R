@@ -24,6 +24,8 @@ inSim <- SpaDES.project::setupProject(
                      .fitNBsize = FALSE,       # TRUE: fit the negative binomial size (fixed 0.2 otherwise)
                      .stayHome = FALSE,        # TRUE: fit the share of dispersers that stay in their cell
                      .immigration = FALSE,     # TRUE: fit immigrants from outside the study area (a number, declining west to east)
+                     .immigrationByYear = FALSE, # mpbRedTopSpread: TRUE: the number of immigrants varies between years (lognormal random effect)
+                     .nForecastSims = 0L,      # mpbRedTopSpread validate: simulations per forecast (totals in forecastSims_*.csv)
                      .seedFits = NA,           # run names whose best fit per window starts the population (nested models)
                      .fitSeed = NA,            # random seed per fit; NA: not set
                      .nCoresNeeded = 30,       # workers per fit, and so DEoptim's population size (NP)
@@ -63,7 +65,7 @@ inSim <- SpaDES.project::setupProject(
                     if (isTRUE(.fitBooneCrowding)) "_crowdFit", if (!isTRUE(.fitBooneCrowding) && .booneCrowding != 0.03) paste0("_crowd", .booneCrowding),
                     if (.booneClimateInput != "survival") paste0("_boone", .booneClimateInput),
                     if (isTRUE(.fitNBsize)) "_nbSize", if (isTRUE(.stayHome)) "_stayHome",
-                    if (isTRUE(.immigration)) "_immigration", if (.growthNeighbourhood > 1) paste0("_nb", .growthNeighbourhood),
+                    if (isTRUE(.immigration)) paste0("_immigration", if (isTRUE(.immigrationByYear)) "ByYear"), if (.growthNeighbourhood > 1) paste0("_nb", .growthNeighbourhood),
                     if (!all(is.na(.growthCovariates))) paste0("_cov_", paste(.growthCovariates, collapse = "_")),
                     if (.surveyDetection != "none") paste0("_det", .surveyDetection),
                     if (!is.na(.fitSeed)) paste0("_seed", .fitSeed), if (.nCoresNeeded != 30) paste0("_NP", .nCoresNeeded),
@@ -133,6 +135,8 @@ inSim <- SpaDES.project::setupProject(
            fitNBsize = .fitNBsize,
            stayHome = .stayHome,
            immigration = .immigration,
+           immigrationByYear = .immigrationByYear,
+           nForecastSims = as.integer(.nForecastSims),
            seedFits = .seedFits,
            fitSeed = as.integer(.fitSeed),
            nCoresNeeded = as.integer(.nCoresNeeded),

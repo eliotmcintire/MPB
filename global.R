@@ -31,6 +31,7 @@ inSim <- SpaDES.project::setupProject(
                      .fitSeed = NA,            # random seed per fit; NA: not set
                      .nCoresNeeded = 30,       # workers per fit, and so DEoptim's population size (NP)
                      .growthCovariates = NA,   # Kevan's data columns added to log growth, e.g. c("cold_tolerance", "smi")
+                     .controlOffKevan = "none", # mpbRedTopSpread, off Kevan's data: "kevanYear" uses his controlled share of each year in the fit
                      .surveyDetection = "none", # mpbRedTopSpread, off Kevan's data: "kevanYear" scales each survey year to Kevan's counts
                      .initialPopMethod = "random", # "emulator": the starting population from spreadEmulator's GP search
                      .pineSource = "provincial", # mpbPine: "SCANFI" uses SCANFI 2005 pine cover instead of the AB/SK inventories
@@ -68,6 +69,7 @@ inSim <- SpaDES.project::setupProject(
                     if (isTRUE(.fitNBsize)) "_nbSize", if (isTRUE(.stayHome)) "_stayHome",
                     if (isTRUE(.immigration)) paste0("_immigration", if (isTRUE(.immigrationByYear)) "ByYear"), if (isTRUE(.growthByYear)) "_growthByYear", if (.growthNeighbourhood > 1) paste0("_nb", .growthNeighbourhood),
                     if (!all(is.na(.growthCovariates))) paste0("_cov_", paste(.growthCovariates, collapse = "_")),
+                    if (.controlOffKevan != "none") paste0("_ctl", .controlOffKevan),
                     if (.surveyDetection != "none") paste0("_det", .surveyDetection),
                     if (!is.na(.fitSeed)) paste0("_seed", .fitSeed), if (.nCoresNeeded != 30) paste0("_NP", .nCoresNeeded),
                     if (.initialPopMethod != "random") paste0("_", .initialPopMethod),
@@ -143,6 +145,7 @@ inSim <- SpaDES.project::setupProject(
            fitSeed = as.integer(.fitSeed),
            nCoresNeeded = as.integer(.nCoresNeeded),
            growthCovariates = as.character(.growthCovariates),
+           controlOffKevan = .controlOffKevan,
            surveyDetection = .surveyDetection,
            initialPopMethod = .initialPopMethod,
            pineMinAge = .pineMinAge, # Kevan's data only; mpbPine's does it elsewhere

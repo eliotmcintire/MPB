@@ -13,6 +13,7 @@ inSim <- SpaDES.project::setupProject(
   ## expt.R runs combinations of these; each row of its queue sets them
   defaultDots = list(.studyAreaType = "kevan", # "kevan": Kevan Rastello's 50 x 50 km grid, fitted on his data;
                                                # "kevanBuffer25": his grid plus 25 km on each side, fitted on the modules' data;
+                                               # "kevanSurvey": his grid, fitted on the modules' data (the aerial survey);
                                                # "ecoregions": LandR_MPB_studyArea's own study area, fitted on the modules' data
                      .res = 500,               # metres. "kevan*": a grid aligned with Kevan's; "ecoregions": 250 (LCC2005) or a multiple
                      .likelihoodCells = "attacked", # mpbRedTopSpread: "allPine" also scores unattacked pine cells
@@ -164,7 +165,7 @@ inSim <- SpaDES.project::setupProject(
            booneClimateInput = .booneClimateInput,
            conserveDispersers = .conserveDispersers,
            growthNeighbourhood = as.integer(.growthNeighbourhood),
-           omitTransitions = if (isTRUE(.omit2008) && .studyAreaType %in% c("kevan", "kevanBuffer25")) "X2008_X2009", # immigration from BC: its cause is outside these grids
+           omitTransitions = if (isTRUE(.omit2008) && .studyAreaType %in% c("kevan", "kevanSurvey", "kevanBuffer25")) "X2008_X2009", # immigration from BC: its cause is outside these grids
            # .useCache = c(".inputObjects", "init", "dispersalFit"),
            # .runName = "MPB",
            coresForPrediction = 10, # ~20 GB each; keep mega under ~800 GB
@@ -220,7 +221,7 @@ inSim <- SpaDES.project::setupProject(
   },
   ## "kevan*": the template every module projects to, aligned with Kevan's 500 m grid (EPSG:3400);
   ## "ecoregions": NULL, and LandR_MPB_studyArea makes its own
-  rasterToMatch = if (.studyAreaType %in% c("kevan", "kevanBuffer25")) {
+  rasterToMatch = if (.studyAreaType %in% c("kevan", "kevanSurvey", "kevanBuffer25")) {
     xy <- sf::st_coordinates(sf::st_transform(pointsA[!duplicated(pointsA$cellID), ], 3400))
     rtm <- terra::rast(xmin = min(xy[, 1]) - 250, xmax = max(xy[, 1]) + 250,
                        ymin = min(xy[, 2]) - 250, ymax = max(xy[, 2]) + 250,

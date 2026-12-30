@@ -45,6 +45,7 @@ inSim <- SpaDES.project::setupProject(
                      .forecastImmigration = TRUE, # mpbRedTopSpread validate: FALSE forecasts with no immigrants ("no further immigration")
                      .forecastWind = "meanToEnd", # mpbRedTopSpread validate: "observed" uses each forecast year's own wind (before 2026-12-23)
                      .forecastExpectedGrowth = TRUE, # mpbRedTopSpread validate: FALSE grows the expected attacks themselves in forecast years 2+ (before 2026-12-23)
+                     .forecastTypicalGrowth = FALSE, # mpbRedTopSpread validate: TRUE scales growth so each window's own median year has the right total
                      .forecastRounding = FALSE, # mpbRedTopSpread validate: TRUE rounds each forecast year and drops cells <= 1.4 trees (before 2026-12-23)
                      .maxGrowthRate = Inf,     # mpbRedTopSpread: the most a cell's beetles multiply in a year (fit and forecast); Inf: no cap
                      .maxDistance = 1e5,       # mpbRedTopSpread: the kernel's reach (m); arrivals from further away are immigration
@@ -160,6 +161,7 @@ inSim <- SpaDES.project::setupProject(
            forecastImmigration = .forecastImmigration,
            forecastRounding = .forecastRounding,
            forecastExpectedGrowth = .forecastExpectedGrowth,
+           forecastTypicalGrowth = .forecastTypicalGrowth,
            forecastWind = .forecastWind,
            maxDistance = .maxDistance,
            maxGrowthRate = .maxGrowthRate,

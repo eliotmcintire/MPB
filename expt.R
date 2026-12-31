@@ -384,7 +384,7 @@ df44typ <- do.call(rbind, lapply(df44typ, `[`, df44cols))
 df44b <- df44typ[2:3, ] # again: their factors had left out the control share (module bug); A's row was not affected
 ## 2026-12-30: A, fitted on whole sequences of 5 years on the model's own predictions, with the yearly totals in the likelihood
 ## (fitHorizon); immigration on in the fit and the forecasts. One window, to test and time it; growth is Boone as in df43A
-df45test <- transform(df43A, .fitHorizon = 5L, .forecastImmigration = TRUE, .concurrentFits = 1, .runSuffix = "_v45test")
+df45test <- transform(df43A, .fitHorizon = 5L, .itermax = 500, .forecastImmigration = TRUE, .concurrentFits = 1, .runSuffix = "_v45test")
 df45test$.windowsToFit <- I(list("X2007_X2014"))
 ## 2026-12-22: counterfactual from the 2009-10 fit to 2020: no control at all vs each year's actual controlled share
 df18cf <- df18share

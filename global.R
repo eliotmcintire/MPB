@@ -45,6 +45,7 @@ inSim <- SpaDES.project::setupProject(
                      .forecastImmigration = TRUE, # mpbRedTopSpread validate: FALSE forecasts with no immigrants ("no further immigration")
                      .forecastWind = "meanToEnd", # mpbRedTopSpread validate: "observed" uses each forecast year's own wind (before 2026-12-23)
                      .forecastExpectedGrowth = TRUE, # mpbRedTopSpread validate: FALSE grows the expected attacks themselves in forecast years 2+ (before 2026-12-23)
+                     .fitHorizon = NA,         # mpbRedTopSpread: a number: fit whole sequences of this many years, and the yearly totals; NA: one year at a time
                      .forecastTypicalGrowth = FALSE, # mpbRedTopSpread validate: TRUE scales growth so each window's own median year has the right total
                      .forecastRounding = FALSE, # mpbRedTopSpread validate: TRUE rounds each forecast year and drops cells <= 1.4 trees (before 2026-12-23)
                      .maxGrowthRate = Inf,     # mpbRedTopSpread: the most a cell's beetles multiply in a year (fit and forecast); Inf: no cap
@@ -76,6 +77,7 @@ inSim <- SpaDES.project::setupProject(
                     if (.controlOffKevan != "none") paste0("_ctl", .controlOffKevan),
                     if (.controlOnKevan != "cells") paste0("_ctl", .controlOnKevan), if (.pineOnKevan != "kevan") paste0("_", .pineOnKevan),
                     if (.surveyDetection != "none") paste0("_det", .surveyDetection),
+                    if (!is.na(.fitHorizon)) paste0("_fitH", .fitHorizon),
                     if (!is.na(.fitSeed)) paste0("_seed", .fitSeed), if (.nCoresNeeded != 30) paste0("_NP", .nCoresNeeded),
                     if (.initialPopMethod != "random") paste0("_", .initialPopMethod),
                     if (.pineSource != "provincial") paste0("_", .pineSource), if (.pineMinAge > 0) paste0("_age", .pineMinAge, if (.pineAgeSource != "SCANFI") .pineAgeSource),
@@ -161,6 +163,7 @@ inSim <- SpaDES.project::setupProject(
            forecastImmigration = .forecastImmigration,
            forecastRounding = .forecastRounding,
            forecastExpectedGrowth = .forecastExpectedGrowth,
+           fitHorizon = as.integer(.fitHorizon),
            forecastTypicalGrowth = .forecastTypicalGrowth,
            forecastWind = .forecastWind,
            maxDistance = .maxDistance,

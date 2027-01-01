@@ -388,7 +388,7 @@ df45test <- transform(df43A, .fitHorizon = 5L, .itermax = 500, .forecastImmigrat
 df45test$.windowsToFit <- I(list("X2007_X2014"))
 ## all 78 windows, a separate fit for each horizon (5, 2 and 1 years); 23 windows at once in all
 df45seq <- do.call(rbind, Map(function(h, n) transform(df43A, .fitHorizon = h, .itermax = 1000, .forecastImmigration = TRUE,
-                                                      .concurrentFits = n, .runSuffix = "_v45"), c(5L, 2L, 1L), c(14, 6, 3)))
+                                                      .concurrentFits = n, .runSuffix = "_v45"), c(5L, 2L, 1L), c(14, 10, 13))) # was 14, 6, 3 until the 5-year fits finished
 ## 2026-12-22: counterfactual from the 2009-10 fit to 2020: no control at all vs each year's actual controlled share
 df18cf <- df18share
 df18cf$.windowsToFit <- I(list("X2009_X2010"))
@@ -407,7 +407,7 @@ SpaDES.project::experimentTmux(
   global_path = normalizePath("global.R"),
   n_workers   = sum(is.na(df$status)),
   queue_path  = normalizePath("mpb_queue_v45seq.rds", mustWork = FALSE), # v45seq: df45seq; v45test: df45test; v44b: df44b; v44typ: df44typ; v43A: df43A; v42A: df42A; v41Asurvey: df41Asurvey; v40Bctl: df40Bctl; v39test: df39test; v38test: df38test; v37BD: df37BD; v36nulls: df36nulls; v35seeds: df35seeds; v34growth: df34growth; v33growth: df33growth; v32byYear: df32byYear; v31learn: df31learn; v30last: df30last; v29ctl: df29ctl; v26BD: df26; v27cov: df27cov; v25e2b: df25e2b; v25kernel: df25; v24grow: df24grow; v23ricker: df23ricker; v22ctl: df22ctl; v21wind: df21wind; v20: df20; v19all20: df19all; v19all (3 at once, stopped): df19all; v19v: df19v; v19: df19; v18cf: df18cf; v18share: df18share; v18late: df18late; v18: df18; v17stems: df17stems; v17noDepl: df17noDepl; v17: df17; v16imm: df16imm; v16: df16; v15: df15; v14yr: df14yr; v14cap: df14; v12w07: df12w07; v12saly: df12saly; v13nb: df13nb; v12noDepl: df12noDepl; B13: dfB13; v12score: df12score; B11score: dfBscore; v12k: df12k; v12: df12; pine2: D age; B11: dfB; pine1: SCANFI; v8: df8, mpb_queue_v8.rds; v10: df10, mpb_queue_v10.rds; v9: df9, mpb_queue_v9.rds
-  devPackages = c("PredictiveEcology/clusters@ompThreadCap (>= 0.0.104)", # one OpenMP thread per worker; back to @development once merged; via the dev library while fits on the stable library run
+  devPackages = c("PredictiveEcology/clusters@development (>= 0.0.104)", # one OpenMP thread per worker (clusters#83, merged); via the dev library while fits on the stable library run
                   "PredictiveEcology/mpbutils@development (>= 0.1.3.9008)", # mpbutils#9 (crowding)
                   "PredictiveEcology/reproducible@development (>= 3.3.0.9007)"), # #736 merged
   on_error    = "stop" # the pane keeps the error and traceback
